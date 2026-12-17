@@ -127,83 +127,83 @@ const MONTHS_HR = ["siječnja","veljače","ožujka","travnja","svibnja","lipnja"
 const MAJOR_EVENT_TYPES = ["OG","WC","WIC","CC","CIC"];
 
 const COUNTRIES = [
-  { code:"UKR",iso:"ua",name:"Ukrajina",cont:"EUR",nr:2.10,fn:["Alina","Sofija","Oksana","Kateryna","Viktoria","Daria","Polina"],ln:["Bondarenko","Melnyk","Kravčenko","Ševčenko","Kovalenko","Tkachenko","Savchenko"] },
-  { code:"BUL",iso:"bg",name:"Bugarska",cont:"EUR",nr:2.09,fn:["Elena","Desislava","Simona","Ralitsa","Gabriela","Nikol","Teodora"],ln:["Ivanova","Georgieva","Dimitrova","Petrova","Nikolova","Todorova","Stoyanova"] },
-  { code:"CRO",iso:"hr",name:"Hrvatska",cont:"EUR",nr:2.08,fn:["Lucija","Mia","Petra","Klara","Nika","Elena","Sara","Marta","Ivana","Lana"],ln:["Kovačević","Babić","Horvat","Jurić","Matić","Perić","Vuković","Knežević","Novak","Božić"] },
-  { code:"RUS",iso:"ru",name:"Neutralni / Rusija",cont:"EUR",nr:2.07,fn:["Darja","Polina","Ksenija","Alisa","Varvara","Sofija","Anastasija"],ln:["Smirnova","Volkova","Morozova","Ivanova","Sokolova","Lebedeva","Kozlova"] },
-  { code:"SWE",iso:"se",name:"Švedska",cont:"EUR",nr:2.06,fn:["Sofie","Linn","Ebba","Maja","Astrid","Freja","Klara","Alva"],ln:["Andersson","Johansson","Karlsson","Nilsson","Eriksson","Larsson","Olsson","Persson"] },
-  { code:"GER",iso:"de",name:"Njemačka",cont:"EUR",nr:2.06,fn:["Lea","Johanna","Nele","Hannah","Mia","Emilia","Lina","Clara"],ln:["Müller","Schmidt","Schneider","Fischer","Weber","Meyer","Wagner","Becker"] },
-  { code:"RSA",iso:"za",name:"Južna Afrika",cont:"AFR",nr:2.06,fn:["Anika","Thandi","Zanele","Lerato","Naledi","Marelize","Ayanda"],ln:["Botha","Mokoena","Pretorius","Ndlovu","Smit","Dlamini","Nkosi"] },
-  { code:"BEL",iso:"be",name:"Belgija",cont:"EUR",nr:2.05,fn:["Elise","Julie","Lotte","Emma","Louise","Camille","Noor","Mila"],ln:["Peeters","Janssens","Maes","Jacobs","Mertens","Willems","Claes","Goossens"] },
-  { code:"USA",iso:"us",name:"SAD",cont:"NAM",nr:2.05,fn:["Madison","Aaliyah","Chloe","Savannah","Maya","Taylor","Lauren","Sydney"],ln:["Smith","Johnson","Williams","Brown","Jones","Miller","Davis","Wilson"] },
-  { code:"ESP",iso:"es",name:"Španjolska",cont:"EUR",nr:2.02,fn:["Lucía","Marta","Sofía","Paula","Claudia","Nuria","Carla","Alba"],ln:["García","Martínez","López","Sánchez","González","Pérez","Rodríguez","Ruiz"] },
-  { code:"ITA",iso:"it",name:"Italija",cont:"EUR",nr:2.04,fn:["Giulia","Chiara","Sofia","Aurora","Alice","Beatrice","Martina","Giorgia"],ln:["Rossi","Russo","Ferrari","Esposito","Bianchi","Romano","Colombo","Conti"] },
-  { code:"AUS",iso:"au",name:"Australija",cont:"OCE",nr:2.03,fn:["Emily","Chloe","Grace","Zoe","Hannah","Charlotte","Amelia","Isla"],ln:["Smith","Jones","Williams","Brown","Wilson","Taylor","Kelly","Walsh"] },
-  { code:"ROU",iso:"ro",name:"Rumunjska",cont:"EUR",nr:2.02,fn:["Andreea","Ioana","Maria","Teodora","Elena","Daria","Ana","Alexandra"],ln:["Popescu","Ionescu","Popa","Dumitru","Stan","Stoica","Gheorghe","Munteanu"] },
-  { code:"POL",iso:"pl",name:"Poljska",cont:"EUR",nr:2.02,fn:["Zuzanna","Julia","Maja","Alicja","Hanna","Oliwia","Wiktoria","Katarzyna"],ln:["Nowak","Kowalska","Wiśniewska","Wójcik","Kowalczyk","Kamińska","Zielińska"] },
-  { code:"KAZ",iso:"kz",name:"Kazahstan",cont:"ASI",nr:2.01,fn:["Amina","Madina","Dinara","Aruzhan","Kamila","Asel","Alina","Zhanel"],ln:["Sadykova","Nurgaliyeva","Alimova","Kassymova","Akhmetova","Omarova","Serikova"] },
-  { code:"NOR",iso:"no",name:"Norveška",cont:"EUR",nr:2.01,fn:["Nora","Emilie","Thea","Ingrid","Astrid","Sofie","Emma","Maja"],ln:["Hansen","Johansen","Olsen","Larsen","Andersen","Pedersen","Nilsen","Solberg"] },
-  { code:"LTU",iso:"lt",name:"Litva",cont:"EUR",nr:2.01,fn:["Gabija","Ieva","Eglė","Aistė","Monika","Emilija","Lėja","Kamilė"],ln:["Kazlauskaitė","Jankauskaitė","Petrauskaitė","Vaitkutė","Stankevičiūtė","Rimkutė"] },
-  { code:"GRE",iso:"gr",name:"Grčka",cont:"EUR",nr:2.03,fn:["Eleni","Maria","Katerina","Sofia","Ioanna","Dimitra","Georgia","Anna"],ln:["Papadopoulou","Georgiou","Nikolaou","Kosta","Vasilakis","Pappas","Petrou"] },
-  { code:"CUB",iso:"cu",name:"Kuba",cont:"NAM",nr:2.04,fn:["Camila","Dayana","Yanet","Daniela","Laura","Claudia","Amanda","Melissa"],ln:["Rodríguez","Pérez","González","Hernández","Díaz","Martínez","García","López"] },
-  { code:"AUT",iso:"at",name:"Austrija",cont:"EUR",nr:2.00,fn:["Anna","Katharina","Julia","Hannah","Lena","Sarah","Marie","Laura"],ln:["Gruber","Huber","Bauer","Wagner","Müller","Pichler","Steiner","Moser"] },
-  { code:"SLO",iso:"si",name:"Slovenija",cont:"EUR",nr:2.00,fn:["Neja","Zala","Eva","Tjaša","Lana","Sara","Nina","Nika"],ln:["Novak","Horvat","Kovačič","Krajnc","Zupančič","Potočnik","Kovač","Mlakar"] },
-  { code:"CZE",iso:"cz",name:"Češka",cont:"EUR",nr:2.00,fn:["Tereza","Eliška","Adéla","Natálie","Karolína","Klára","Anna","Viktorie"],ln:["Nováková","Svobodová","Novotná","Dvořáková","Černá","Procházková","Kučerová"] },
-  { code:"GBR",iso:"gb",name:"Velika Britanija",cont:"EUR",nr:1.99,fn:["Olivia","Amelia","Isla","Ava","Sophie","Charlotte","Jessica","Grace"],ln:["Smith","Jones","Taylor","Brown","Williams","Wilson","Davies","Evans"] },
-  { code:"CAN",iso:"ca",name:"Kanada",cont:"NAM",nr:1.99,fn:["Chloe","Sarah","Emma","Maya","Olivia","Hannah","Sophie","Ava"],ln:["Smith","Brown","Tremblay","Martin","Roy","Gagnon","Lee","Wilson"] },
-  { code:"SRB",iso:"rs",name:"Srbija",cont:"EUR",nr:1.98,fn:["Milica","Teodora","Jovana","Anja","Sara","Dunja","Sofija","Lena"],ln:["Jovanović","Petrović","Nikolić","Marković","Đorđević","Stojanović","Ilić"] },
-  { code:"UZB",iso:"uz",name:"Uzbekistan",cont:"ASI",nr:1.98,fn:["Madina","Dilnoza","Sevara","Malika","Aziza","Nigora","Shahnoza","Zarina"],ln:["Karimova","Rakhimova","Usmanova","Tursunova","Yusupova","Sharipova","Alimova"] },
-  { code:"JAM",iso:"jm",name:"Jamajka",cont:"NAM",nr:2.00,fn:["Daniella","Brianna","Tia","Shanice","Shania","Kayla","Sasha","Ashley"],ln:["Campbell","Brown","Clarke","Williams","Thomas","Gordon","Grant","Reid"] },
-  { code:"MNE",iso:"me",name:"Crna Gora",cont:"EUR",nr:1.97,fn:["Jelena","Milena","Ksenija","Tara","Ivana","Sofija","Maša","Teodora"],ln:["Popović","Marković","Vujović","Radović","Ivanović","Đukanović","Božović"] },
-  { code:"FIN",iso:"fi",name:"Finska",cont:"EUR",nr:1.97,fn:["Aino","Venla","Siiri","Emmi","Sofia","Helmi","Olivia","Lilja"],ln:["Korhonen","Virtanen","Mäkinen","Nieminen","Mäkelä","Hämäläinen","Laine"] },
-  { code:"NED",iso:"nl",name:"Nizozemska",cont:"EUR",nr:1.96,fn:["Emma","Julia","Lotte","Tess","Sophie","Mila","Sanne","Lisa"],ln:["de Jong","Jansen","de Vries","van den Berg","van Dijk","Bakker","Visser"] },
-  { code:"FRA",iso:"fr",name:"Francuska",cont:"EUR",nr:1.97,fn:["Camille","Léa","Manon","Chloé","Emma","Jade","Louise","Inès"],ln:["Martin","Bernard","Thomas","Petit","Robert","Richard","Durand","Dubois"] },
-  { code:"EST",iso:"ee",name:"Estonija",cont:"EUR",nr:1.96,fn:["Mia","Sofia","Emily","Hanna","Liis","Maarja","Laura","Triin"],ln:["Tamm","Saar","Sepp","Mägi","Kask","Kukk","Rebane","Ilves"] },
-  { code:"SUI",iso:"ch",name:"Švicarska",cont:"EUR",nr:1.97,fn:["Nina","Lea","Alina","Sara","Laura","Elena","Céline","Noémie"],ln:["Weber","Müller","Meier","Schmid","Keller","Huber","Schneider","Frei"] },
-  { code:"HUN",iso:"hu",name:"Mađarska",cont:"EUR",nr:2.00,fn:["Eszter","Zsófia","Réka","Boglárka","Anna","Dóra","Lili","Petra"],ln:["Nagy","Kovács","Tóth","Horváth","Szabó","Varga","Kiss","Molnár"] },
-  { code:"CYP",iso:"cy",name:"Cipar",cont:"EUR",nr:1.97,fn:["Maria","Andri","Eleni","Chrystalla","Nefeli","Katerina","Sofia","Ioanna"],ln:["Ioannou","Charalambous","Christodoulou","Georgiou","Nicolaou","Savva"] },
-  { code:"TUR",iso:"tr",name:"Turska",cont:"EUR",nr:1.94,fn:["Zeynep","Elif","Defne","Ece","Selin","Melis","Buse","Merve"],ln:["Yılmaz","Kaya","Demir","Şahin","Çelik","Yıldız","Aydın","Öztürk"] },
-  { code:"JPN",iso:"jp",name:"Japan",cont:"ASI",nr:1.96,fn:["Yui","Hina","Sakura","Aoi","Rin","Miyu","Haruka","Ayaka"],ln:["Sato","Suzuki","Tanaka","Watanabe","Yamamoto","Ito","Takahashi","Kobayashi"] },
-  { code:"CHN",iso:"cn",name:"Kina",cont:"ASI",nr:1.97,fn:["Wei","Mei","Lin","Yue","Xin","Jing","Ying","Yan"],ln:["Wang","Liu","Zhang","Chen","Li","Zhao","Huang","Zhou"] },
-  { code:"COL",iso:"co",name:"Kolumbija",cont:"SAM",nr:1.94,fn:["Valeria","Camila","Sofía","Daniela","Mariana","Luciana","Isabella","Paula"],ln:["Gómez","López","Martínez","Vargas","Rodríguez","González","Rojas","Silva"] },
-  { code:"BRA",iso:"br",name:"Brazil",cont:"SAM",nr:1.92,fn:["Beatriz","Larissa","Gabriela","Juliana","Camila","Amanda","Fernanda","Letícia"],ln:["Silva","Santos","Oliveira","Costa","Souza","Rodrigues","Almeida","Lima"] },
-  { code:"NGR",iso:"ng",name:"Nigerija",cont:"AFR",nr:1.95,fn:["Chidinma","Favour","Ngozi","Zainab","Amina","Blessing","Grace","Adaeze"],ln:["Okafor","Adeyemi","Balogun","Eze","Nwosu","Ibrahim","Ojo","Lawal"] },
-  { code:"GHA",iso:"gh",name:"Gana",cont:"AFR",nr:1.97,fn:["Abena","Akosua","Efua","Ama","Esi","Adwoa","Afia","Yaa"],ln:["Mensah","Owusu","Boateng","Osei","Appiah","Asante","Darko","Amoah"] },
-  { code:"NZL",iso:"nz",name:"Novi Zeland",cont:"OCE",nr:1.92,fn:["Sophie","Olivia","Ruby","Isla","Charlotte","Amelia","Mia","Ella"],ln:["Taylor","Wilson","Brown","Walker","Thompson","Smith","Jones","Williams"] },
-  { code:"IRL",iso:"ie",name:"Irska",cont:"EUR",nr:1.95,fn:["Aoife","Ciara","Niamh","Róisín","Saoirse","Orla","Chloe","Sarah"],ln:["Murphy","Kelly","O'Sullivan","Walsh","Byrne","O'Connor","Ryan","Doyle"] },
-  { code:"LCA",iso:"lc",name:"Sveta Lucija",cont:"NAM",nr:1.98,fn:["Shania","Kiana","Tia","Nia","Arielle","Jasmine","Sasha","Kayla"],ln:["Charles","Joseph","Louis","Pierre","Jean","Edward","Samuel","Francis"] },
-  { code:"SVK",iso:"sk",name:"Slovačka",cont:"EUR",nr:1.95,fn:["Lucia","Simona","Nina","Ema","Viktória","Sofia","Natália","Tereza"],ln:["Kováčová","Vargová","Tóthová","Molnárová","Horváthová","Nagyová","Balážová"] },
-  { code:"KOR",iso:"kr",name:"Južna Koreja",cont:"ASI",nr:1.93,fn:["Seo-yeon","Min-ji","Ha-eun","Ji-woo","Yoon-seo","Ji-min","Su-bin","Ye-rin"],ln:["Kim","Lee","Park","Choi","Jung","Kang","Cho","Yoon"] },
-  { code:"IND",iso:"in",name:"Indija",cont:"ASI",nr:1.92,fn:["Anjali","Priya","Kavya","Diya","Riya","Sneha","Neha","Aisha"],ln:["Singh","Sharma","Patel","Nair","Reddy","Gupta","Verma","Kumar"] },
-  { code:"BIH",iso:"ba",name:"Bosna i Hercegovina",cont:"EUR",nr:1.93,fn:["Amina","Sara","Lana","Emina","Marija","Ajla","Nejra","Katarina"],ln:["Hodžić","Kovačević","Hadžić","Marković","Petrović","Delić","Šimić"] },
-  { code:"MKD",iso:"mk",name:"Sjeverna Makedonija",cont:"EUR",nr:1.88,fn:["Sara","Jana","Sofia","Mila","Ana","Elena","Teodora","Tamara"],ln:["Stojanovska","Nikolovska","Trajkovska","Petrovska","Dimitrovska","Ilievska"] },
-  { code:"ALB",iso:"al",name:"Albanija",cont:"EUR",nr:1.90,fn:["Amelia","Ajla","Klea","Sara","Ema","Rea","Kejsi","Alesia"],ln:["Hoxha","Shehu","Kelmendi","Basha","Dema","Krasniqi","Gashi"] },
-  { code:"LAT",iso:"lv",name:"Latvija",cont:"EUR",nr:1.97,fn:["Sofija","Emīlija","Marta","Anna","Alise","Paula","Elza","Estere"],ln:["Bērziņa","Kalniņa","Ozoliņa","Jansone","Liepiņa","Krūmiņa"] },
-  { code:"DEN",iso:"dk",name:"Danska",cont:"EUR",nr:1.94,fn:["Alma","Ida","Clara","Freja","Sofia","Ella","Anna","Nora"],ln:["Jensen","Nielsen","Hansen","Pedersen","Andersen","Christensen","Larsen"] },
-  { code:"POR",iso:"pt",name:"Portugal",cont:"EUR",nr:1.92,fn:["Maria","Leonor","Matilde","Beatriz","Carolina","Mariana","Ana","Inês"],ln:["Silva","Santos","Ferreira","Pereira","Oliveira","Costa","Rodrigues"] },
-  { code:"ISL",iso:"is",name:"Island",cont:"EUR",nr:1.88,fn:["Katrín","Sigríður","Anna","Guðrún","Sara","Emilía","Hekla","Freyja"],ln:["Jónsdóttir","Sigurðardóttir","Guðmundsdóttir","Eiríksdóttir","Ólafsdóttir"] },
-  { code:"MDA",iso:"md",name:"Moldavija",cont:"EUR",nr:1.97,fn:["Sofia","Daria","Anastasia","Evelina","Amelia","Victoria","Maria","Alexandra"],ln:["Rusu","Cebanu","Lungu","Munteanu","Popa","Ursu","Cojocaru"] },
-  { code:"THA",iso:"th",name:"Tajland",cont:"ASI",nr:1.94,fn:["Nicha","Pim","Ploy","Fah","May","Kanya","Siri","Malee"],ln:["Srisai","Chaiyaporn","Rattana","Wongsawat","Thongchai","Sombat"] },
-  { code:"VIE",iso:"vn",name:"Vijetnam",cont:"ASI",nr:1.94,fn:["Linh","Anh","Trang","Mai","Lan","Hương","Thảo","Ngọc"],ln:["Nguyễn","Trần","Lê","Phạm","Hoàng","Vũ","Đặng"] },
-  { code:"TPE",iso:"tw",name:"Tajvan",cont:"ASI",nr:1.90,fn:["Ya-ting","Yu-ting","Chia-ling","Shu-fen","Yi-chün","Pei-shan"],ln:["Chen","Lin","Huang","Chang","Lee","Wang","Wu"] },
-  { code:"PHI",iso:"ph",name:"Filipini",cont:"ASI",nr:1.89,fn:["Angel","Althea","Princess","Sophia","Chloe","Bea","Mikaela","Nicole"],ln:["Santos","Reyes","Cruz","Bautista","Ocampo","Garcia","Mendoza"] },
-  { code:"INA",iso:"id",name:"Indonezija",cont:"ASI",nr:1.89,fn:["Putri","Siti","Dewi","Rani","Ayu","Nadia","Tari","Fitri"],ln:["Sari","Wati","Kusuma","Pratama","Saputra","Wijaya","Hidayat"] },
-  { code:"QAT",iso:"qa",name:"Katar",cont:"ASI",nr:1.86,fn:["Fatima","Maryam","Noura","Aisha","Hessa","Amna","Shaikha","Reem"],ln:["Al-Thani","Al-Kuwari","Al-Mahmoud","Al-Sulaiti","Al-Naimi","Al-Attiyah"] },
-  { code:"IRI",iso:"ir",name:"Iran",cont:"ASI",nr:1.87,fn:["Fatemeh","Zahra","Maryam","Sara","Narges","Parisa","Hasti","Melika"],ln:["Mohammadi","Hosseini","Ahmadi","Rezaei","Karimi","Mousavi"] },
-  { code:"MAR",iso:"ma",name:"Maroko",cont:"AFR",nr:1.92,fn:["Salma","Aya","Kenza","Malak","Yasmine","Sara","Ines","Hajar"],ln:["El Amrani","Bennani","Tazi","El Idrissi","Berrada","Chraibi"] },
-  { code:"KEN",iso:"ke",name:"Kenija",cont:"AFR",nr:1.86,fn:["Faith","Beatrice","Mary","Grace","Joy","Esther","Mercy","Nancy"],ln:["Wanjiku","Kiprop","Chebet","Mutua","Otieno","Kibet","Njoroge"] },
-  { code:"EGY",iso:"eg",name:"Egipat",cont:"AFR",nr:1.88,fn:["Salma","Hana","Malak","Farida","Nour","Mariam","Habiba","Jana"],ln:["Mohamed","Ahmed","Hassan","Ali","Ibrahim","Mostafa","El-Sayed"] },
-  { code:"ETH",iso:"et",name:"Etiopija",cont:"AFR",nr:1.84,fn:["Selam","Tigist","Almaz","Meseret","Hanna","Bethlehem","Rahel"],ln:["Bekele","Tadesse","Tesfaye","Girma","Alemu","Kebede"] },
-  { code:"ALG",iso:"dz",name:"Alžir",cont:"AFR",nr:1.88,fn:["Amel","Ines","Lina","Manel","Meriem","Rania","Sarah","Yasmine"],ln:["Benali","Boudiaf","Mansouri","Saidi","Kaci","Zeroual"] },
-  { code:"TUN",iso:"tn",name:"Tunis",cont:"AFR",nr:1.88,fn:["Aya","Cyrine","Eya","Ines","Mariem","Nour","Ranim","Yasmine"],ln:["Trabelsi","Ben Ali","Gharbi","Jaziri","Mansouri","Mejri"] },
-  { code:"UGA",iso:"ug",name:"Uganda",cont:"AFR",nr:1.85,fn:["Grace","Sarah","Esther","Mercy","Joy","Sharon","Faith"],ln:["Nakamya","Mugisha","Okello","Kato","Namusoke","Ssemwogerere"] },
-  { code:"MEX",iso:"mx",name:"Meksiko",cont:"NAM",nr:1.97,fn:["Sofía","Valentina","Regina","Camila","Valeria","Ximena","Renata","María"],ln:["Hernández","García","Martínez","López","González","Pérez","Sánchez"] },
-  { code:"ARG",iso:"ar",name:"Argentina",cont:"SAM",nr:1.96,fn:["Sofía","Valentina","Martina","Lucía","Catalina","Julieta","Mía","Camila"],ln:["González","Rodríguez","Gómez","Fernández","López","Díaz","Martínez"] },
-  { code:"CHI",iso:"cl",name:"Čile",cont:"SAM",nr:1.86,fn:["Sofía","Emilia","Isidora","Florencia","Maite","Josefa","Amanda"],ln:["González","Muñoz","Rojas","Díaz","Pérez","Soto","Contreras"] },
-  { code:"PER",iso:"pe",name:"Peru",cont:"SAM",nr:1.84,fn:["Camila","Valeria","Luciana","Sofía","Alessia","Mía","Adriana"],ln:["Quispe","Flores","Rodríguez","Sánchez","García","Rojas","Chávez"] },
-  { code:"ECU",iso:"ec",name:"Ekvador",cont:"SAM",nr:1.85,fn:["Mía","Danna","Sofía","Emily","Camila","Isabella","Samantha"],ln:["Zambrano","Vera","Cedeño","Mendoza","Paredes","Castro","Ortiz"] },
-  { code:"VEN",iso:"ve",name:"Venecuela",cont:"SAM",nr:1.88,fn:["Camila","Isabella","Sofía","Valeria","Victoria","Valentina","Samantha"],ln:["González","Rodríguez","Pérez","Hernández","García","Martínez","Díaz"] },
-  { code:"TTO",iso:"tt",name:"Trinidad i Tobago",cont:"NAM",nr:1.95,fn:["Akilah","Chelsea","Jada","Khadijah","Renée","Tyra","Sade"],ln:["Pierre","Joseph","Williams","Thomas","Mohammed","Alexander"] }
+  { code:"UKR",iso:"ua",name:"Ukrajina",cont:"EUR",nr:2.10,cities:["Kijev","Lavov","Dnipro","Odesa"],fn:["Alina","Sofija","Oksana","Kateryna","Viktoria","Daria","Polina"],ln:["Bondarenko","Melnyk","Kravčenko","Ševčenko","Kovalenko","Tkachenko","Savchenko"] },
+  { code:"BUL",iso:"bg",name:"Bugarska",cont:"EUR",nr:2.09,cities:["Sofija","Plovdiv","Varna","Stara Zagora"],fn:["Elena","Desislava","Simona","Ralitsa","Gabriela","Nikol","Teodora"],ln:["Ivanova","Georgieva","Dimitrova","Petrova","Nikolova","Todorova","Stoyanova"] },
+  { code:"CRO",iso:"hr",name:"Hrvatska",cont:"EUR",nr:2.08,cities:["Split","Zagreb","Osijek","Rijeka"],fn:["Lucija","Mia","Petra","Klara","Nika","Elena","Sara","Marta","Ivana","Lana"],ln:["Kovačević","Babić","Horvat","Jurić","Matić","Perić","Vuković","Knežević","Novak","Božić"] },
+  { code:"RUS",iso:"ru",name:"Neutralni / Rusija",cont:"EUR",nr:2.07,cities:["Moskva","Kazan","Soči","Čeboksari"],fn:["Darja","Polina","Ksenija","Alisa","Varvara","Sofija","Anastasija"],ln:["Smirnova","Volkova","Morozova","Ivanova","Sokolova","Lebedeva","Kozlova"] },
+  { code:"SWE",iso:"se",name:"Švedska",cont:"EUR",nr:2.06,cities:["Stockholm","Göteborg","Malmö","Uppsala"],fn:["Sofie","Linn","Ebba","Maja","Astrid","Freja","Klara","Alva"],ln:["Andersson","Johansson","Karlsson","Nilsson","Eriksson","Larsson","Olsson","Persson"] },
+  { code:"GER",iso:"de",name:"Njemačka",cont:"EUR",nr:2.06,cities:["Berlin","München","Eberstadt","Braunschweig"],fn:["Lea","Johanna","Nele","Hannah","Mia","Emilia","Lina","Clara"],ln:["Müller","Schmidt","Schneider","Fischer","Weber","Meyer","Wagner","Becker"] },
+  { code:"RSA",iso:"za",name:"Južna Afrika",cont:"AFR",nr:2.06,cities:["Pretoria","Johannesburg","Cape Town","Potchefstroom"],fn:["Anika","Thandi","Zanele","Lerato","Naledi","Marelize","Ayanda"],ln:["Botha","Mokoena","Pretorius","Ndlovu","Smit","Dlamini","Nkosi"] },
+  { code:"BEL",iso:"be",name:"Belgija",cont:"EUR",nr:2.05,cities:["Bruxelles","Leuven","Gent","Antwerpen"],fn:["Elise","Julie","Lotte","Emma","Louise","Camille","Noor","Mila"],ln:["Peeters","Janssens","Maes","Jacobs","Mertens","Willems","Claes","Goossens"] },
+  { code:"USA",iso:"us",name:"SAD",cont:"NAM",nr:2.05,cities:["Eugene","New York","Sacramento","Des Moines"],fn:["Madison","Aaliyah","Chloe","Savannah","Maya","Taylor","Lauren","Sydney"],ln:["Smith","Johnson","Williams","Brown","Jones","Miller","Davis","Wilson"] },
+  { code:"ESP",iso:"es",name:"Španjolska",cont:"EUR",nr:2.02,cities:["Madrid","Barcelona","Valencia","Nerja"],fn:["Lucía","Marta","Sofía","Paula","Claudia","Nuria","Carla","Alba"],ln:["García","Martínez","López","Sánchez","González","Pérez","Rodríguez","Ruiz"] },
+  { code:"ITA",iso:"it",name:"Italija",cont:"EUR",nr:2.04,cities:["Rim","Milano","Firenca","Rovereto"],fn:["Giulia","Chiara","Sofia","Aurora","Alice","Beatrice","Martina","Giorgia"],ln:["Rossi","Russo","Ferrari","Esposito","Bianchi","Romano","Colombo","Conti"] },
+  { code:"AUS",iso:"au",name:"Australija",cont:"OCE",nr:2.03,cities:["Sydney","Melbourne","Brisbane","Adelaide"],fn:["Emily","Chloe","Grace","Zoe","Hannah","Charlotte","Amelia","Isla"],ln:["Smith","Jones","Williams","Brown","Wilson","Taylor","Kelly","Walsh"] },
+  { code:"ROU",iso:"ro",name:"Rumunjska",cont:"EUR",nr:2.02,cities:["Bukurešt","Cluj-Napoca","Pitești","Craiova"],fn:["Andreea","Ioana","Maria","Teodora","Elena","Daria","Ana","Alexandra"],ln:["Popescu","Ionescu","Popa","Dumitru","Stan","Stoica","Gheorghe","Munteanu"] },
+  { code:"POL",iso:"pl",name:"Poljska",cont:"EUR",nr:2.02,cities:["Chorzów","Varšava","Bydgoszcz","Toruń"],fn:["Zuzanna","Julia","Maja","Alicja","Hanna","Oliwia","Wiktoria","Katarzyna"],ln:["Nowak","Kowalska","Wiśniewska","Wójcik","Kowalczyk","Kamińska","Zielińska"] },
+  { code:"KAZ",iso:"kz",name:"Kazahstan",cont:"ASI",nr:2.01,cities:["Almati","Astana","Šymkent","Öskemen"],fn:["Amina","Madina","Dinara","Aruzhan","Kamila","Asel","Alina","Zhanel"],ln:["Sadykova","Nurgaliyeva","Alimova","Kassymova","Akhmetova","Omarova","Serikova"] },
+  { code:"NOR",iso:"no",name:"Norveška",cont:"EUR",nr:2.01,cities:["Oslo","Bergen","Trondheim","Jessheim"],fn:["Nora","Emilie","Thea","Ingrid","Astrid","Sofie","Emma","Maja"],ln:["Hansen","Johansen","Olsen","Larsen","Andersen","Pedersen","Nilsen","Solberg"] },
+  { code:"LTU",iso:"lt",name:"Litva",cont:"EUR",nr:2.01,cities:["Vilnius","Kaunas","Palanga","Šiauliai"],fn:["Gabija","Ieva","Eglė","Aistė","Monika","Emilija","Lėja","Kamilė"],ln:["Kazlauskaitė","Jankauskaitė","Petrauskaitė","Vaitkutė","Stankevičiūtė","Rimkutė"] },
+  { code:"GRE",iso:"gr",name:"Grčka",cont:"EUR",nr:2.03,cities:["Atena","Solun","Patras","Hania"],fn:["Eleni","Maria","Katerina","Sofia","Ioanna","Dimitra","Georgia","Anna"],ln:["Papadopoulou","Georgiou","Nikolaou","Kosta","Vasilakis","Pappas","Petrou"] },
+  { code:"CUB",iso:"cu",name:"Kuba",cont:"NAM",nr:2.04,cities:["Havana","Camagüey","Santiago de Cuba"],fn:["Camila","Dayana","Yanet","Daniela","Laura","Claudia","Amanda","Melissa"],ln:["Rodríguez","Pérez","González","Hernández","Díaz","Martínez","García","López"] },
+  { code:"AUT",iso:"at",name:"Austrija",cont:"EUR",nr:2.00,cities:["Beč","Graz","Linz","Innsbruck"],fn:["Anna","Katharina","Julia","Hannah","Lena","Sarah","Marie","Laura"],ln:["Gruber","Huber","Bauer","Wagner","Müller","Pichler","Steiner","Moser"] },
+  { code:"SLO",iso:"si",name:"Slovenija",cont:"EUR",nr:2.00,cities:["Ljubljana","Maribor","Celje","Kranj"],fn:["Neja","Zala","Eva","Tjaša","Lana","Sara","Nina","Nika"],ln:["Novak","Horvat","Kovačič","Krajnc","Zupančič","Potočnik","Kovač","Mlakar"] },
+  { code:"CZE",iso:"cz",name:"Češka",cont:"EUR",nr:2.00,cities:["Prag","Ostrava","Brno","Hustopeče"],fn:["Tereza","Eliška","Adéla","Natálie","Karolína","Klára","Anna","Viktorie"],ln:["Nováková","Svobodová","Novotná","Dvořáková","Černá","Procházková","Kučerová"] },
+  { code:"GBR",iso:"gb",name:"Velika Britanija",cont:"EUR",nr:1.99,cities:["London","Birmingham","Manchester","Glasgow"],fn:["Olivia","Amelia","Isla","Ava","Sophie","Charlotte","Jessica","Grace"],ln:["Smith","Jones","Taylor","Brown","Williams","Wilson","Davies","Evans"] },
+  { code:"CAN",iso:"ca",name:"Kanada",cont:"NAM",nr:1.99,cities:["Toronto","Vancouver","Montreal","Ottawa"],fn:["Chloe","Sarah","Emma","Maya","Olivia","Hannah","Sophie","Ava"],ln:["Smith","Brown","Tremblay","Martin","Roy","Gagnon","Lee","Wilson"] },
+  { code:"SRB",iso:"rs",name:"Srbija",cont:"EUR",nr:1.98,cities:["Beograd","Novi Sad","Kraljevo","Niš"],fn:["Milica","Teodora","Jovana","Anja","Sara","Dunja","Sofija","Lena"],ln:["Jovanović","Petrović","Nikolić","Marković","Đorđević","Stojanović","Ilić"] },
+  { code:"UZB",iso:"uz",name:"Uzbekistan",cont:"ASI",nr:1.98,cities:["Taškent","Samarkand","Buhara"],fn:["Madina","Dilnoza","Sevara","Malika","Aziza","Nigora","Shahnoza","Zarina"],ln:["Karimova","Rakhimova","Usmanova","Tursunova","Yusupova","Sharipova","Alimova"] },
+  { code:"JAM",iso:"jm",name:"Jamajka",cont:"NAM",nr:2.00,cities:["Kingston","Montego Bay","Spanish Town"],fn:["Daniella","Brianna","Tia","Shanice","Shania","Kayla","Sasha","Ashley"],ln:["Campbell","Brown","Clarke","Williams","Thomas","Gordon","Grant","Reid"] },
+  { code:"MNE",iso:"me",name:"Crna Gora",cont:"EUR",nr:1.97,cities:["Podgorica","Bar","Nikšić"],fn:["Jelena","Milena","Ksenija","Tara","Ivana","Sofija","Maša","Teodora"],ln:["Popović","Marković","Vujović","Radović","Ivanović","Đukanović","Božović"] },
+  { code:"FIN",iso:"fi",name:"Finska",cont:"EUR",nr:1.97,cities:["Turku","Tampere","Helsinki","Jyväskylä"],fn:["Aino","Venla","Siiri","Emmi","Sofia","Helmi","Olivia","Lilja"],ln:["Korhonen","Virtanen","Mäkinen","Nieminen","Mäkelä","Hämäläinen","Laine"] },
+  { code:"NED",iso:"nl",name:"Nizozemska",cont:"EUR",nr:1.96,cities:["Hengelo","Amsterdam","Rotterdam","Utrecht"],fn:["Emma","Julia","Lotte","Tess","Sophie","Mila","Sanne","Lisa"],ln:["de Jong","Jansen","de Vries","van den Berg","van Dijk","Bakker","Visser"] },
+  { code:"FRA",iso:"fr",name:"Francuska",cont:"EUR",nr:1.97,cities:["Pariz","Lyon","Marseille","Angers"],fn:["Camille","Léa","Manon","Chloé","Emma","Jade","Louise","Inès"],ln:["Martin","Bernard","Thomas","Petit","Robert","Richard","Durand","Dubois"] },
+  { code:"EST",iso:"ee",name:"Estonija",cont:"EUR",nr:1.96,cities:["Tallinn","Tartu","Rakvere","Pärnu"],fn:["Mia","Sofia","Emily","Hanna","Liis","Maarja","Laura","Triin"],ln:["Tamm","Saar","Sepp","Mägi","Kask","Kukk","Rebane","Ilves"] },
+  { code:"SUI",iso:"ch",name:"Švicarska",cont:"EUR",nr:1.97,cities:["Zürich","Lausanne","Basel","Bern"],fn:["Nina","Lea","Alina","Sara","Laura","Elena","Céline","Noémie"],ln:["Weber","Müller","Meier","Schmid","Keller","Huber","Schneider","Frei"] },
+  { code:"HUN",iso:"hu",name:"Mađarska",cont:"EUR",nr:2.00,cities:["Budimpešta","Székesfehérvár","Debrecen","Győr"],fn:["Eszter","Zsófia","Réka","Boglárka","Anna","Dóra","Lili","Petra"],ln:["Nagy","Kovács","Tóth","Horváth","Szabó","Varga","Kiss","Molnár"] },
+  { code:"CYP",iso:"cy",name:"Cipar",cont:"EUR",nr:1.97,cities:["Limassol","Nikozija","Larnaka"],fn:["Maria","Andri","Eleni","Chrystalla","Nefeli","Katerina","Sofia","Ioanna"],ln:["Ioannou","Charalambous","Christodoulou","Georgiou","Nicolaou","Savva"] },
+  { code:"TUR",iso:"tr",name:"Turska",cont:"EUR",nr:1.94,cities:["Istanbul","Bursa","Ankara","Izmir"],fn:["Zeynep","Elif","Defne","Ece","Selin","Melis","Buse","Merve"],ln:["Yılmaz","Kaya","Demir","Şahin","Çelik","Yıldız","Aydın","Öztürk"] },
+  { code:"JPN",iso:"jp",name:"Japan",cont:"ASI",nr:1.96,cities:["Tokio","Osaka","Nagoya","Fukuoka","Sapporo"],fn:["Yui","Hina","Sakura","Aoi","Rin","Miyu","Haruka","Ayaka"],ln:["Sato","Suzuki","Tanaka","Watanabe","Yamamoto","Ito","Takahashi","Kobayashi"] },
+  { code:"CHN",iso:"cn",name:"Kina",cont:"ASI",nr:1.97,cities:["Peking","Šangaj","Xiamen","Guangzhou"],fn:["Wei","Mei","Lin","Yue","Xin","Jing","Ying","Yan"],ln:["Wang","Liu","Zhang","Chen","Li","Zhao","Huang","Zhou"] },
+  { code:"COL",iso:"co",name:"Kolumbija",cont:"SAM",nr:1.94,cities:["Bogotá","Cali","Medellín"],fn:["Valeria","Camila","Sofía","Daniela","Mariana","Luciana","Isabella","Paula"],ln:["Gómez","López","Martínez","Vargas","Rodríguez","González","Rojas","Silva"] },
+  { code:"BRA",iso:"br",name:"Brazil",cont:"SAM",nr:1.92,cities:["São Paulo","Rio de Janeiro","Brasília"],fn:["Beatriz","Larissa","Gabriela","Juliana","Camila","Amanda","Fernanda","Letícia"],ln:["Silva","Santos","Oliveira","Costa","Souza","Rodrigues","Almeida","Lima"] },
+  { code:"NGR",iso:"ng",name:"Nigerija",cont:"AFR",nr:1.95,cities:["Lagos","Abuja","Benin City"],fn:["Chidinma","Favour","Ngozi","Zainab","Amina","Blessing","Grace","Adaeze"],ln:["Okafor","Adeyemi","Balogun","Eze","Nwosu","Ibrahim","Ojo","Lawal"] },
+  { code:"GHA",iso:"gh",name:"Gana",cont:"AFR",nr:1.97,cities:["Accra","Kumasi","Cape Coast"],fn:["Abena","Akosua","Efua","Ama","Esi","Adwoa","Afia","Yaa"],ln:["Mensah","Owusu","Boateng","Osei","Appiah","Asante","Darko","Amoah"] },
+  { code:"NZL",iso:"nz",name:"Novi Zeland",cont:"OCE",nr:1.92,cities:["Auckland","Christchurch","Wellington"],fn:["Sophie","Olivia","Ruby","Isla","Charlotte","Amelia","Mia","Ella"],ln:["Taylor","Wilson","Brown","Walker","Thompson","Smith","Jones","Williams"] },
+  { code:"IRL",iso:"ie",name:"Irska",cont:"EUR",nr:1.95,cities:["Dublin","Cork","Belfast"],fn:["Aoife","Ciara","Niamh","Róisín","Saoirse","Orla","Chloe","Sarah"],ln:["Murphy","Kelly","O'Sullivan","Walsh","Byrne","O'Connor","Ryan","Doyle"] },
+  { code:"LCA",iso:"lc",name:"Sveta Lucija",cont:"NAM",nr:1.98,cities:["Castries","Gros Islet","Vieux Fort"],fn:["Shania","Kiana","Tia","Nia","Arielle","Jasmine","Sasha","Kayla"],ln:["Charles","Joseph","Louis","Pierre","Jean","Edward","Samuel","Francis"] },
+  { code:"SVK",iso:"sk",name:"Slovačka",cont:"EUR",nr:1.95,cities:["Banská Bystrica","Bratislava","Košice"],fn:["Lucia","Simona","Nina","Ema","Viktória","Sofia","Natália","Tereza"],ln:["Kováčová","Vargová","Tóthová","Molnárová","Horváthová","Nagyová","Balážová"] },
+  { code:"KOR",iso:"kr",name:"Južna Koreja",cont:"ASI",nr:1.93,cities:["Seul","Daegu","Busan"],fn:["Seo-yeon","Min-ji","Ha-eun","Ji-woo","Yoon-seo","Ji-min","Su-bin","Ye-rin"],ln:["Kim","Lee","Park","Choi","Jung","Kang","Cho","Yoon"] },
+  { code:"IND",iso:"in",name:"Indija",cont:"ASI",nr:1.92,cities:["New Delhi","Bengaluru","Patiala"],fn:["Anjali","Priya","Kavya","Diya","Riya","Sneha","Neha","Aisha"],ln:["Singh","Sharma","Patel","Nair","Reddy","Gupta","Verma","Kumar"] },
+  { code:"BIH",iso:"ba",name:"Bosna i Hercegovina",cont:"EUR",nr:1.93,cities:["Sarajevo","Zenica","Banja Luka"],fn:["Amina","Sara","Lana","Emina","Marija","Ajla","Nejra","Katarina"],ln:["Hodžić","Kovačević","Hadžić","Marković","Petrović","Delić","Šimić"] },
+  { code:"MKD",iso:"mk",name:"Sjeverna Makedonija",cont:"EUR",nr:1.88,cities:["Skopje","Bitola","Ohrid"],fn:["Sara","Jana","Sofia","Mila","Ana","Elena","Teodora","Tamara"],ln:["Stojanovska","Nikolovska","Trajkovska","Petrovska","Dimitrovska","Ilievska"] },
+  { code:"ALB",iso:"al",name:"Albanija",cont:"EUR",nr:1.90,cities:["Tirana","Shkodër","Elbasan"],fn:["Amelia","Ajla","Klea","Sara","Ema","Rea","Kejsi","Alesia"],ln:["Hoxha","Shehu","Kelmendi","Basha","Dema","Krasniqi","Gashi"] },
+  { code:"LAT",iso:"lv",name:"Latvija",cont:"EUR",nr:1.97,cities:["Riga","Valmiera","Liepāja"],fn:["Sofija","Emīlija","Marta","Anna","Alise","Paula","Elza","Estere"],ln:["Bērziņa","Kalniņa","Ozoliņa","Jansone","Liepiņa","Krūmiņa"] },
+  { code:"DEN",iso:"dk",name:"Danska",cont:"EUR",nr:1.94,cities:["Kopenhagen","Aarhus","Odense"],fn:["Alma","Ida","Clara","Freja","Sofia","Ella","Anna","Nora"],ln:["Jensen","Nielsen","Hansen","Pedersen","Andersen","Christensen","Larsen"] },
+  { code:"POR",iso:"pt",name:"Portugal",cont:"EUR",nr:1.92,cities:["Lisabon","Porto","Braga"],fn:["Maria","Leonor","Matilde","Beatriz","Carolina","Mariana","Ana","Inês"],ln:["Silva","Santos","Ferreira","Pereira","Oliveira","Costa","Rodrigues"] },
+  { code:"ISL",iso:"is",name:"Island",cont:"EUR",nr:1.88,cities:["Reykjavík","Kópavogur","Akureyri"],fn:["Katrín","Sigríður","Anna","Guðrún","Sara","Emilía","Hekla","Freyja"],ln:["Jónsdóttir","Sigurðardóttir","Guðmundsdóttir","Eiríksdóttir","Ólafsdóttir"] },
+  { code:"MDA",iso:"md",name:"Moldavija",cont:"EUR",nr:1.97,cities:["Kišinjev","Tiraspol","Bălți"],fn:["Sofia","Daria","Anastasia","Evelina","Amelia","Victoria","Maria","Alexandra"],ln:["Rusu","Cebanu","Lungu","Munteanu","Popa","Ursu","Cojocaru"] },
+  { code:"THA",iso:"th",name:"Tajland",cont:"ASI",nr:1.94,cities:["Bangkok","Chiang Mai","Phuket"],fn:["Nicha","Pim","Ploy","Fah","May","Kanya","Siri","Malee"],ln:["Srisai","Chaiyaporn","Rattana","Wongsawat","Thongchai","Sombat"] },
+  { code:"VIE",iso:"vn",name:"Vijetnam",cont:"ASI",nr:1.94,cities:["Hanoi","Ho Chi Minh","Da Nang"],fn:["Linh","Anh","Trang","Mai","Lan","Hương","Thảo","Ngọc"],ln:["Nguyễn","Trần","Lê","Phạm","Hoàng","Vũ","Đặng"] },
+  { code:"TPE",iso:"tw",name:"Tajvan",cont:"ASI",nr:1.90,cities:["Taipei","Taichung","Kaohsiung"],fn:["Ya-ting","Yu-ting","Chia-ling","Shu-fen","Yi-chün","Pei-shan"],ln:["Chen","Lin","Huang","Chang","Lee","Wang","Wu"] },
+  { code:"PHI",iso:"ph",name:"Filipini",cont:"ASI",nr:1.89,cities:["Manila","Cebu","Davao"],fn:["Angel","Althea","Princess","Sophia","Chloe","Bea","Mikaela","Nicole"],ln:["Santos","Reyes","Cruz","Bautista","Ocampo","Garcia","Mendoza"] },
+  { code:"INA",iso:"id",name:"Indonezija",cont:"ASI",nr:1.89,cities:["Jakarta","Surabaya","Bandung"],fn:["Putri","Siti","Dewi","Rani","Ayu","Nadia","Tari","Fitri"],ln:["Sari","Wati","Kusuma","Pratama","Saputra","Wijaya","Hidayat"] },
+  { code:"QAT",iso:"qa",name:"Katar",cont:"ASI",nr:1.86,cities:["Doha","Al Wakrah","Al Khor"],fn:["Fatima","Maryam","Noura","Aisha","Hessa","Amna","Shaikha","Reem"],ln:["Al-Thani","Al-Kuwari","Al-Mahmoud","Al-Sulaiti","Al-Naimi","Al-Attiyah"] },
+  { code:"IRI",iso:"ir",name:"Iran",cont:"ASI",nr:1.87,cities:["Teheran","Shiraz","Isfahan"],fn:["Fatemeh","Zahra","Maryam","Sara","Narges","Parisa","Hasti","Melika"],ln:["Mohammadi","Hosseini","Ahmadi","Rezaei","Karimi","Mousavi"] },
+  { code:"MAR",iso:"ma",name:"Maroko",cont:"AFR",nr:1.92,cities:["Rabat","Casablanca","Marrakech"],fn:["Salma","Aya","Kenza","Malak","Yasmine","Sara","Ines","Hajar"],ln:["El Amrani","Bennani","Tazi","El Idrissi","Berrada","Chraibi"] },
+  { code:"KEN",iso:"ke",name:"Kenija",cont:"AFR",nr:1.86,cities:["Nairobi","Eldoret","Kisumu"],fn:["Faith","Beatrice","Mary","Grace","Joy","Esther","Mercy","Nancy"],ln:["Wanjiku","Kiprop","Chebet","Mutua","Otieno","Kibet","Njoroge"] },
+  { code:"EGY",iso:"eg",name:"Egipat",cont:"AFR",nr:1.88,cities:["Kairo","Aleksandrija","Maadi"],fn:["Salma","Hana","Malak","Farida","Nour","Mariam","Habiba","Jana"],ln:["Mohamed","Ahmed","Hassan","Ali","Ibrahim","Mostafa","El-Sayed"] },
+  { code:"ETH",iso:"et",name:"Etiopija",cont:"AFR",nr:1.84,cities:["Adis Abeba","Hawassa","Bahir Dar"],fn:["Selam","Tigist","Almaz","Meseret","Hanna","Bethlehem","Rahel"],ln:["Bekele","Tadesse","Tesfaye","Girma","Alemu","Kebede"] },
+  { code:"ALG",iso:"dz",name:"Alžir",cont:"AFR",nr:1.88,cities:["Alžir","Oran","Constantine"],fn:["Amel","Ines","Lina","Manel","Meriem","Rania","Sarah","Yasmine"],ln:["Benali","Boudiaf","Mansouri","Saidi","Kaci","Zeroual"] },
+  { code:"TUN",iso:"tn",name:"Tunis",cont:"AFR",nr:1.88,cities:["Tunis","Sfax","Sousse"],fn:["Aya","Cyrine","Eya","Ines","Mariem","Nour","Ranim","Yasmine"],ln:["Trabelsi","Ben Ali","Gharbi","Jaziri","Mansouri","Mejri"] },
+  { code:"UGA",iso:"ug",name:"Uganda",cont:"AFR",nr:1.85,cities:["Kampala","Entebbe","Gulu"],fn:["Grace","Sarah","Esther","Mercy","Joy","Sharon","Faith"],ln:["Nakamya","Mugisha","Okello","Kato","Namusoke","Ssemwogerere"] },
+  { code:"MEX",iso:"mx",name:"Meksiko",cont:"NAM",nr:1.97,cities:["Mexico City","Monterrey","Guadalajara"],fn:["Sofía","Valentina","Regina","Camila","Valeria","Ximena","Renata","María"],ln:["Hernández","García","Martínez","López","González","Pérez","Sánchez"] },
+  { code:"ARG",iso:"ar",name:"Argentina",cont:"SAM",nr:1.96,cities:["Buenos Aires","Rosario","Córdoba"],fn:["Sofía","Valentina","Martina","Lucía","Catalina","Julieta","Mía","Camila"],ln:["González","Rodríguez","Gómez","Fernández","López","Díaz","Martínez"] },
+  { code:"CHI",iso:"cl",name:"Čile",cont:"SAM",nr:1.86,cities:["Santiago","Viña del Mar","Concepción"],fn:["Sofía","Emilia","Isidora","Florencia","Maite","Josefa","Amanda"],ln:["González","Muñoz","Rojas","Díaz","Pérez","Soto","Contreras"] },
+  { code:"PER",iso:"pe",name:"Peru",cont:"SAM",nr:1.84,cities:["Lima","Arequipa","Trujillo"],fn:["Camila","Valeria","Luciana","Sofía","Alessia","Mía","Adriana"],ln:["Quispe","Flores","Rodríguez","Sánchez","García","Rojas","Chávez"] },
+  { code:"ECU",iso:"ec",name:"Ekvador",cont:"SAM",nr:1.85,cities:["Quito","Guayaquil","Cuenca"],fn:["Mía","Danna","Sofía","Emily","Camila","Isabella","Samantha"],ln:["Zambrano","Vera","Cedeño","Mendoza","Paredes","Castro","Ortiz"] },
+  { code:"VEN",iso:"ve",name:"Venecuela",cont:"SAM",nr:1.88,cities:["Caracas","Barquisimeto","Valencia"],fn:["Camila","Isabella","Sofía","Valeria","Victoria","Valentina","Samantha"],ln:["González","Rodríguez","Pérez","Hernández","García","Martínez","Díaz"] },
+  { code:"TTO",iso:"tt",name:"Trinidad i Tobago",cont:"NAM",nr:1.95,cities:["Port of Spain","San Fernando","Arima"],fn:["Akilah","Chelsea","Jada","Khadijah","Renée","Tyra","Sade"],ln:["Pierre","Joseph","Williams","Thomas","Mohammed","Alexander"] }
 ];
 
 const ATTR_META = {
@@ -296,6 +296,60 @@ function getHostCity(category, year, contCode="EUR") {
   if (KNOWN_HOSTS[category] && KNOWN_HOSTS[category][year]) return KNOWN_HOSTS[category][year];
   const pool = HOST_POOLS[category === "WORLD" ? "WORLD" : contCode] || HOST_POOLS.WORLD;
   return pool[(year * 7 + category.length * 3) % pool.length];
+}
+
+function buildNationalChampionshipEvent(year, countryCode) {
+  const c = getCountry(countryCode);
+  const pool = (c.cities && c.cities.length) ? c.cities : [c.name];
+  const city = pool[Math.floor(Math.random() * pool.length)];
+  return {
+    id: `nc_${year}_${c.code}_${Math.floor(Math.random() * 1000)}`,
+    name: `Nacionalno prvenstvo (${c.name}) — ${city} ${year}`,
+    iso: c.iso,
+    type: "NC",
+    env: "outdoor",
+    cr: c.nr || 1.95,
+    norm: 0,
+    prestige: 52,
+    hasQual: false,
+    nationalCode: c.code,
+    contFilter: null
+  };
+}
+
+function generateDomesticOpponent(year, countryCode, existingNames = []) {
+  const c = getCountry(countryCode);
+  let fullName = "";
+  let tries = 0;
+  do {
+    const fn = c.fn[Math.floor(Math.random() * c.fn.length)];
+    const ln = c.ln[Math.floor(Math.random() * c.ln.length)];
+    fullName = `${fn} ${ln}`;
+    tries++;
+  } while (existingNames.some(n => n.toLowerCase() === fullName.toLowerCase()) && tries < 60);
+  if (existingNames.some(n => n.toLowerCase() === fullName.toLowerCase())) {
+    fullName = `${fullName} (${tries + 1})`;
+  }
+  const base = 72 + Math.floor(Math.random() * 10);
+  return {
+    name: fullName,
+    code: c.code,
+    isPlayer: false,
+    jump: base + Math.floor(Math.random() * 4),
+    speed: base + Math.floor(Math.random() * 4),
+    tech: base + Math.floor(Math.random() * 4),
+    mental: base + Math.floor(Math.random() * 4),
+    const: base + Math.floor(Math.random() * 4),
+    fatigue: Math.floor(Math.random() * 14),
+    best: 0,
+    totalMisses: 0,
+    missesAtBest: 0,
+    eliminated: false,
+    active: false,
+    startHeight: 1.76 + (Math.floor(Math.random() * 3) * 0.04),
+    attemptsOnCurrent: [],
+    history: {}
+  };
 }
 
 const INITIAL_ALL_TIME_HEIGHTS = [
@@ -421,13 +475,13 @@ const ARCHETYPES = [
   { id:"balanced",name:"Svestrani talent",jump:75,speed:75,tech:75,mental:74,const:74 }
 ];
 
-const SAVE_KEY = "high_jump_career_v9";
+const SAVE_KEY = "high_jump_career_v10";
 const THEME_KEY = "high_jump_theme";
 const TARGET_ROSTER_SIZE = 72;
 
 let state = null, currentTab = "season", cabinetSubTab = "medals", hofSubTab = "heights", hofMedalCat = "OG", liveComp = null, draftChar = null, lastCareerSummary = null, modalLocked = false;
 
-function getCountry(code) { return COUNTRIES.find(c => c.code === code) || { code, iso:code.slice(0,2).toLowerCase(), name:code, cont:"AFR", nr:1.90 }; }
+function getCountry(code) { return COUNTRIES.find(c => c.code === code) || { code, iso:code.slice(0,2).toLowerCase(), name:code, cont:"AFR", nr:1.90, cities:[code] }; }
 function fmt(m) { return m ? m.toFixed(2) + " m" : "—"; }
 function saveGame() { if (state) localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
 function loadGame() {
@@ -495,7 +549,7 @@ function getMajorEventsForYear(year, contCode) {
   return events;
 }
 
-function generateSeasonCalendar(year, contCode) {
+function generateSeasonCalendar(year, contCode, playerCountryCode = null) {
   const majors = getMajorEventsForYear(year, contCode);
   const indoorMajor = majors.find(m => m.env === "indoor");
   const outdoorMajors = majors.filter(m => m.env === "outdoor");
@@ -512,6 +566,11 @@ function generateSeasonCalendar(year, contCode) {
     const pos = Math.max(1, Math.min(shuffledOutdoor.length, 1 + Math.floor(Math.random() * shuffledOutdoor.length)));
     shuffledOutdoor.splice(pos, 0, maj);
   });
+
+  const cCode = playerCountryCode || (state && state.player && state.player.code) || "CRO";
+  const natChamp = buildNationalChampionshipEvent(year, cCode);
+  const insertNatPos = Math.max(0, shuffledOutdoor.length - 1);
+  shuffledOutdoor.splice(insertNatPos, 0, natChamp);
 
   const dlFinal = DL_FINALS_POOL[Math.floor(Math.random() * DL_FINALS_POOL.length)];
   const cal = [
@@ -694,8 +753,8 @@ function startCareer() {
   modalLocked = false;
   state = {
     world,
-    player:{ name:nameVal,code:draftChar.code,birthDay:draftChar.birthDay,birthMonth:draftChar.birthMonth,birthYear:world.year-draftChar.age,age:draftChar.age,focus:draftChar.focus,jump:draftChar.jump,speed:draftChar.speed,tech:draftChar.tech,mental:draftChar.mental,const:draftChar.const,fatigue:0,skillPoints:0,pbOutdoor:0,pbIndoor:0,seasonBest:0,seasonBestIndoor:0,seasonPoints:0,seasonHistory:[],compHistory:[],medals:{OG:{gold:0,silver:0,bronze:0,items:[]},WC:{gold:0,silver:0,bronze:0,items:[]},WIC:{gold:0,silver:0,bronze:0,items:[]},CC:{gold:0,silver:0,bronze:0,items:[]},DL:{gold:0,silver:0,bronze:0,items:[]}},awards:[],recordsBroken:[],pbLog:[],retired:false },
-    calendar:generateSeasonCalendar(world.year, c.cont)
+    player:{ name:nameVal,code:draftChar.code,birthDay:draftChar.birthDay,birthMonth:draftChar.birthMonth,birthYear:world.year-draftChar.age,age:draftChar.age,focus:draftChar.focus,jump:draftChar.jump,speed:draftChar.speed,tech:draftChar.tech,mental:draftChar.mental,const:draftChar.const,fatigue:0,skillPoints:0,pbOutdoor:0,pbIndoor:0,seasonBest:0,seasonBestIndoor:0,seasonPoints:0,seasonHistory:[],compHistory:[],medals:{OG:{gold:0,silver:0,bronze:0,items:[]},WC:{gold:0,silver:0,bronze:0,items:[]},WIC:{gold:0,silver:0,bronze:0,items:[]},CC:{gold:0,silver:0,bronze:0,items:[]},NC:{gold:0,silver:0,bronze:0,items:[]},DL:{gold:0,silver:0,bronze:0,items:[]}},awards:[],recordsBroken:[],pbLog:[],retired:false },
+    calendar:generateSeasonCalendar(world.year, c.cont, draftChar.code)
   };
   saveGame(); switchTab("season");
 }
@@ -772,7 +831,7 @@ function renderSeasonTab() {
 }
 
 function getEventBadge(t) {
-  const m = { OG:`<span class="tag tag-gold">OI</span>`,WC:`<span class="tag tag-gold">SP</span>`,WIC:`<span class="tag tag-silver">SP DVOR.</span>`,CC:`<span class="tag tag-bronze">KONT. PRV.</span>`,CIC:`<span class="tag tag-bronze">EP DVOR.</span>`,DL_FINAL:`<span class="tag tag-accent">DL FINALE</span>`,DL:`<span class="tag tag-accent">DL</span>`,GOLD:`<span class="tag tag-gold">GOLD</span>`,SILVER:`<span class="tag tag-silver">SILVER</span>` };
+  const m = { OG:`<span class="tag tag-gold">OI</span>`,WC:`<span class="tag tag-gold">SP</span>`,WIC:`<span class="tag tag-silver">SP DVOR.</span>`,CC:`<span class="tag tag-bronze">KONT. PRV.</span>`,CIC:`<span class="tag tag-bronze">EP DVOR.</span>`,NC:`<span class="tag tag-accent">NAC. PRV.</span>`,DL_FINAL:`<span class="tag tag-accent">DL FINALE</span>`,DL:`<span class="tag tag-accent">DL</span>`,GOLD:`<span class="tag tag-gold">GOLD</span>`,SILVER:`<span class="tag tag-silver">SILVER</span>` };
   return m[t] || `<span class="tag tag-accent">${t}</span>`;
 }
 function skipEvent(evId) { if (state.player.retired) return; const ev = state.calendar.find(e => e.id === evId); if (!ev) return; ev.skipped = true; state.player.fatigue = Math.max(0, state.player.fatigue - 25); saveGame(); renderSeasonTab(); }
@@ -781,6 +840,28 @@ function startCompetition(evId) {
   if (state.player.retired) { renderSeasonTab(); return; }
   const ev = state.calendar.find(e => e.id === evId); if (!ev) return;
   if (ev.requiresDLFinal && !canQualifyForDLFinal()) { renderSeasonTab(); return; }
+
+  const playerEntry = { name:state.player.name,code:state.player.code,isPlayer:true,jump:state.player.jump,speed:state.player.speed,tech:state.player.tech,mental:state.player.mental,const:state.player.const,fatigue:state.player.fatigue,best:0,totalMisses:0,missesAtBest:0,eliminated:false,active:false,startHeight:null,attemptsOnCurrent:[],history:{} };
+
+  if (ev.type === "NC") {
+    const natCode = ev.nationalCode || state.player.code;
+    const domRoster = state.world.roster.filter(r => r.code === natCode);
+    const chosenDom = domRoster.map(r => {
+      const fs = Math.floor(Math.random()*5)-2;
+      return { name:r.name,code:r.code,isPlayer:false,jump:r.jump+fs,speed:r.speed+fs,tech:r.tech,mental:r.mental,const:r.const,fatigue:Math.floor(Math.random()*15),best:0,totalMisses:0,missesAtBest:0,eliminated:false,active:false,startHeight:r.pb>=1.96?1.84:1.78,attemptsOnCurrent:[],history:{} };
+    });
+    const usedNames = [playerEntry.name, ...chosenDom.map(d => d.name)];
+    while (chosenDom.length < 7) {
+      const extra = generateDomesticOpponent(state.world.year, natCode, usedNames);
+      usedNames.push(extra.name);
+      chosenDom.push(extra);
+    }
+    const athletes = [playerEntry, ...chosenDom.slice(0, 9)];
+    liveComp = { ev, stage:"final", currentHeight:1.76, logs:[`Dobrodošli na ${ev.name} (Finale)!`], athletes, choosingStart:true, finishedStage:false, crBrokenByPlayer:false };
+    renderLiveCompetition();
+    return;
+  }
+
   let pool = state.world.roster;
   if (ev.contFilter) {
     pool = state.world.roster.filter(r => getCountry(r.code).cont === ev.contFilter);
@@ -795,7 +876,7 @@ function startCompetition(evId) {
   const oppCount = isDLFinal ? 7 : (ev.hasQual ? Math.min(23, elitePool.length) : Math.min(10, elitePool.length));
   const shuffled = pickRandomSubset(elitePool, oppCount);
   const athletes = [
-    { name:state.player.name,code:state.player.code,isPlayer:true,jump:state.player.jump,speed:state.player.speed,tech:state.player.tech,mental:state.player.mental,const:state.player.const,fatigue:state.player.fatigue,best:0,totalMisses:0,missesAtBest:0,eliminated:false,active:false,startHeight:null,attemptsOnCurrent:[],history:{} },
+    playerEntry,
     ...shuffled.map(r => { const fs = Math.floor(Math.random()*5)-2; return { name:r.name,code:r.code,isPlayer:false,jump:r.jump+fs,speed:r.speed+fs,tech:r.tech,mental:r.mental,const:r.const,fatigue:Math.floor(Math.random()*15),best:0,totalMisses:0,missesAtBest:0,eliminated:false,active:false,startHeight:r.pb>=2.00?1.88:1.84,attemptsOnCurrent:[],history:{} }; })
   ];
   const initH = isDLFinal ? 1.88 : (ev.hasQual ? 1.80 : 1.84);
@@ -1016,6 +1097,7 @@ function recordCompetitionOutcome(place, mark, missedInQual, finalStandings) {
   if (!missedInQual && place <= 3) {
     const mk = place===1?"gold":place===2?"silver":"bronze", entry = { year:w.year, event:ev.name, iso:ev.iso, mark, crBroken };
     if (MAJOR_EVENT_TYPES.includes(ev.type)) { const cat = ev.type==="CIC"?"CC":ev.type; p.medals[cat][mk]++; p.medals[cat].items.push(entry); }
+    else if (ev.type==="NC") { if (!p.medals.NC) p.medals.NC = { gold:0, silver:0, bronze:0, items:[] }; p.medals.NC[mk]++; p.medals.NC.items.push(entry); }
     else if (ev.type==="DL_FINAL") { p.medals.DL[mk]++; p.medals.DL.items.push(entry); }
   }
   p.fatigue = Math.max(0, p.fatigue - 8);
@@ -1026,7 +1108,7 @@ function renderLiveCompetition() {
   document.getElementById("bottom-nav").classList.add("hidden"); document.getElementById("btn-retire-top").classList.add("hidden");
   const me = liveComp.athletes.find(a => a.isPlayer), h = liveComp.currentHeight, evNum = `${liveComp.ev.indexNum}/${state.calendar.length}`, fr = Math.max(0, 100 - state.player.fatigue).toFixed(1);
   if (liveComp.choosingStart) {
-    const hs = liveComp.stage==="qual"?[1.80,1.84,1.88,1.92]:(liveComp.ev.type==="DL_FINAL"?[1.88,1.92,1.94,1.97]:[1.84,1.88,1.92,1.94]);
+    const hs = liveComp.stage==="qual"?[1.80,1.84,1.88,1.92]:(liveComp.ev.type==="DL_FINAL"?[1.88,1.92,1.94,1.97]:(liveComp.ev.type==="NC"?[1.76,1.80,1.84,1.88]:[1.84,1.88,1.92,1.94]));
     document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name} • ${liveComp.stage==="qual"?"KVALIFIKACIJE":"FINALE"}</div><h3 style="margin:6px 0;">Odaberi početnu visinu</h3><div class="row" style="margin-top:10px;">${hs.map(v=>`<button class="btn-secondary" onclick="setPlayerStartHeight(${v})">${v.toFixed(2)} m</button>`).join("")}</div></div>`;
     return;
   }
@@ -1078,7 +1160,7 @@ function endSeasonProcess() {
   retiringAI.forEach(r => maybeInductRetiredAI(r, year));
   w.roster = w.roster.filter(r => !retiringAI.includes(r));
   while (w.roster.length < TARGET_ROSTER_SIZE) w.roster.push(generateNewTalent(year + 1, null, w.roster));
-  w.year++; state.calendar = generateSeasonCalendar(w.year, getCountry(p.code).cont); saveGame();
+  w.year++; state.calendar = generateSeasonCalendar(w.year, getCountry(p.code).cont, p.code); saveGame();
   modalLocked = false;
   const modal = document.getElementById("modal-container"); modal.classList.remove("hidden");
   modal.innerHTML = `<div class="modal-box"><h3 style="margin-top:0;">📅 Sezona ${year}. završena</h3><p>Ušla si u <strong>${w.year}.</strong> godinu (dob: <strong>${p.age}</strong>).</p><p style="color:${pts>0?'var(--success)':'var(--text-muted)'};font-weight:700;">${pts>0?`🌟 +${pts} razvojnih bodova za atribute!`:`⏳ Bez novih razvojnih bodova u ovoj fazi karijere.`}</p><button class="btn-primary" onclick="closeModal(); switchTab('season')">Nastavi na sezonu ${w.year}.</button></div>`;
@@ -1103,8 +1185,8 @@ function renderWikiTab() {
   const g = p.medals.OG.gold+p.medals.WC.gold+p.medals.WIC.gold+p.medals.CC.gold;
   const tot = ["OG","WC","WIC","CC"].reduce((a,k)=>a+p.medals[k].gold+p.medals[k].silver+p.medals[k].bronze,0);
   const bd = `${p.birthDay||1}. ${MONTHS_HR[p.birthMonth||0]} ${p.birthYear}.`;
-  const mRows = p.compHistory.filter(ch=>["OG","WC","WIC","CC","CIC","DL_FINAL"].includes(ch.type)).map(m=>`<tr><td>${m.year}.</td><td style="white-space:normal;word-break:break-word;">${flagHtml(m.iso)} ${m.eventName}${m.crBroken?` <span class="tag tag-rec">CR</span>`:""}</td><td><strong>${m.place}</strong></td><td>${fmt(m.mark)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Još nema nastupa na velikim natjecanjima.</td></tr>`;
-  document.getElementById("app-root").innerHTML = `<div class="wiki-article"><h1 class="wiki-title">${p.name}</h1><div class="wiki-sub">Izvor: Wikipedija • Ažurirano: ${state.world.year}.</div><div class="wiki-infobox"><div class="wiki-infobox-header">${p.name}</div><table><tr><th>Država</th><td>${flagHtml(c.iso)} ${c.name}</td></tr><tr><th>Rođenje</th><td>${bd} (dob: ${p.age})</td></tr><tr><th>PB (otvoreno / dvorana)</th><td><strong>${fmt(p.pbOutdoor)}</strong> / <strong>${fmt(p.pbIndoor)}</strong></td></tr><tr><th>Medalje (velika prv.)</th><td><strong>${tot}</strong> (${g} zlatnih)</td></tr><tr><th>Ukupno nastupa</th><td>${p.compHistory.length}</td></tr></table></div><p style="font-size:.9rem;"><strong>${p.name}</strong> (rođena ${bd}) atletičarka je iz zemlje <strong>${c.name}</strong> u disciplini <strong>skok u vis</strong>. Njezin najbolji skok u karijeri iznosi <strong>${fmt(overallPB)}</strong>${p.recordsBroken.length?`, a drži sljedeće rekorde: ${p.recordsBroken.join("; ")}.`:"."}</p><h2 class="wiki-h2">Nastupi na velikim natjecanjima</h2><div class="table-wrap"><table><thead><tr><th>God.</th><th>Natjecanje</th><th>Plasman</th><th>Rezultat</th></tr></thead><tbody>${mRows}</tbody></table></div></div>`;
+  const mRows = p.compHistory.filter(ch=>["OG","WC","WIC","CC","CIC","NC","DL_FINAL"].includes(ch.type)).map(m=>`<tr><td>${m.year}.</td><td style="white-space:normal;word-break:break-word;">${flagHtml(m.iso)} ${m.eventName}${m.crBroken?` <span class="tag tag-rec">CR</span>`:""}</td><td><strong>${m.place}</strong></td><td>${fmt(m.mark)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Još nema nastupa na velikim natjecanjima.</td></tr>`;
+  document.getElementById("app-root").innerHTML = `<div class="wiki-article"><h1 class="wiki-title">${p.name}</h1><div class="wiki-sub">Izvor: Wikipedija • Ažurirano: ${state.world.year}.</div><div class="wiki-infobox"><div class="wiki-infobox-header">${p.name}</div><table><tr><th>Država</th><td>${flagHtml(c.iso)} ${c.name}</td></tr><tr><th>Rođenje</th><td>${bd} (dob: ${p.age})</td></tr><tr><th>PB (otvoreno / dvorana)</th><td><strong>${fmt(p.pbOutdoor)}</strong> / <strong>${fmt(p.pbIndoor)}</strong></td></tr><tr><th>Medalje (velika prv.)</th><td><strong>${tot}</strong> (${g} zlatnih)</td></tr><tr><th>Ukupno nastupa</th><td>${p.compHistory.length}</td></tr></table></div><p style="font-size:.9rem;"><strong>${p.name}</strong> (rođena ${bd}) atletičarka je iz zemlje <strong>${c.name}</strong> u disciplini <strong>skok u vis</strong>. Njezin najbolji skok u karijeri iznosi <strong>${fmt(overallPB)}</strong>${p.recordsBroken.length?`, a drži sljedeće rekorde: ${p.recordsBroken.join("; ")}.`:"."}</p><h2 class="wiki-h2">Nastupi na velikim i nacionalnim natjecanjima</h2><div class="table-wrap"><table><thead><tr><th>God.</th><th>Natjecanje</th><th>Plasman</th><th>Rezultat</th></tr></thead><tbody>${mRows}</tbody></table></div></div>`;
 }
 
 function formatMedalEntryLine(item, medalLabel, medalEmoji) {
@@ -1124,6 +1206,7 @@ function renderCabinetTab() {
       { k:"WIC", t:"🏟️ Svjetsko dvoransko prvenstvo", types:["WIC"] },
       { k:"CC_OUT", t:"🏅 Kontinentalno prvenstvo (otvoreno)", types:["CC"] },
       { k:"CC_IN", t:"🏟️ Europsko / kontinentalno dvoransko prvenstvo", types:["CIC"] },
+      { k:"NC", t:"🇺🇳 Nacionalna prvenstva (otvoreno)", types:["NC"] },
       { k:"DL", t:"💎 Dijamantna liga (Dijamanti)", types:["DL_FINAL"] }
     ];
     body = cats.map(s => {
@@ -1147,6 +1230,7 @@ function renderCabinetTab() {
       {t:"🏟️ Svjetsko dvoransko prvenstvo",f:c=>c.type==="WIC"},
       {t:"🏅 Kontinentalno prvenstvo (otvoreno)",f:c=>c.type==="CC"},
       {t:"🏟️ Europsko / kontinentalno dvoransko prvenstvo",f:c=>c.type==="CIC"},
+      {t:"🇺🇳 Nacionalna prvenstva (otvoreno)",f:c=>c.type==="NC"},
       {t:"💎 Finale Dijamantne lige",f:c=>c.type==="DL_FINAL"}
     ].map(g=>{const l=state.player.compHistory.filter(g.f);return `<div class="card"><div class="card-title"><span>${g.t}</span></div>${l.length?l.map(ch=>`<div style="font-size:.84rem;padding:4px 0;border-bottom:1px dashed var(--border);">${flagHtml(ch.iso)} <strong>${ch.year}.</strong> ${ch.eventName} — ${ch.type==="DL_FINAL"&&ch.medal===1?"💎 Dijamant":ch.medal===1?"🥇 Zlato":ch.medal===2?"🥈 Srebro":ch.medal===3?"🥉 Bronca":ch.place+" mjesto"} (${fmt(ch.mark)})${ch.crBroken?" <span class='tag tag-rec'>CR</span>":""}</div>`).join(""):`<div class="muted" style="font-size:.82rem;">Još nema nastupa.</div>`}</div>`;}).join("");
   }
