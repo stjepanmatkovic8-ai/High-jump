@@ -1,4 +1,4 @@
-const CACHE_NAME = "high-jump-career-v13";
+const CACHE_NAME = "high-jump-career-v14";
 const ASSETS = [
   "./",
   "./index.html",
