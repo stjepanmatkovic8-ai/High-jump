@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="hr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>High Jump Career — Ženski skok u vis</title>
+  <style>
+    :root {
+      --bg: #0b1120; --bg-card: #131c31; --bg-elevated: #1b2640; --border: #283554;
+      --text: #f1f5f9; --text-muted: #94a3b8; --accent: #38bdf8; --accent-hover: #0ea5e9;
+      --gold: #fbbf24; --silver: #cbd5e1; --bronze: #d97706; --success: #22c55e;
+      --danger: #ef4444; --warning: #f59e0b; --wiki-bg: #101726; --wiki-box: #182238;
+      --wiki-border: #334155; --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9; --bg-card: #ffffff; --bg-elevated: #f8fafc; --border: #cbd5e1;
+      --text: #0f172a; --text-muted: #475569; --accent: #0284c7; --accent-hover: #0369a1;
+      --gold: #d97706; --silver: #64748b; --bronze: #b45309; --success: #16a34a;
+      --danger: #dc2626; --warning: #d97706; --wiki-bg: #ffffff; --wiki-box: #f8f9fa;
+      --wiki-border: #a2a9b1; --shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 0 0 76px 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; transition: background .2s, color .2s; }
+    header { position: sticky; top: 0; z-index: 50; background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; }
+    .brand span.badge { background: var(--accent); color: #fff; font-size: .72rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    button { font-family: inherit; cursor: pointer; border: none; border-radius: 10px; font-weight: 600; transition: transform .08s, opacity .15s; }
+    button:active { transform: scale(.97); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-icon { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; font-size: .85rem; }
+    .btn-primary { background: var(--accent); color: #fff; padding: 11px 16px; font-size: .95rem; width: 100%; }
+    .btn-secondary { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; font-size: .9rem; }
+    .btn-success { background: var(--success); color: #fff; padding: 11px 14px; font-size: .95rem; }
+    .btn-warning { background: var(--warning); color: #fff; padding: 11px 14px; font-size: .95rem; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 10px 14px; font-size: .9rem; }
+    .btn-sm { padding: 6px 10px; font-size: .8rem; border-radius: 8px; }
+    main { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
+    .card-title { font-size: 1.02rem; font-weight: 700; margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--text-muted); font-size: .84rem; }
+    label { display: block; font-size: .82rem; font-weight: 600; color: var(--text-muted); margin: 10px 0 4px 0; }
+    input[type="text"], select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text); font-size: .95rem; font-family: inherit; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 4px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .flag-img { width: 18px; height: 13px; object-fit: cover; border-radius: 2px; vertical-align: -2px; margin-right: 4px; border: 1px solid rgba(148,163,184,.35); display: inline-block; }
+    .attr-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+    .attr-item { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .attr-top { display: flex; justify-content: space-between; align-items: center; font-size: .86rem; font-weight: 600; margin-bottom: 3px; }
+    .attr-desc { font-size: .74rem; color: var(--text-muted); margin-bottom: 5px; }
+    .bar-track { height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s ease; }
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 4px; z-index: 50; }
+    .nav-btn { background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: .7rem; padding: 4px 6px; border-radius: 8px; flex: 1; }
+    .nav-btn span.ico { font-size: 1.15rem; margin-bottom: 2px; }
+    .nav-btn.active { color: var(--accent); background: var(--bg-elevated); }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: .72rem; font-weight: 700; }
+    .tag-gold { background: rgba(251,191,36,.2); color: var(--gold); border: 1px solid var(--gold); }
+    .tag-silver { background: rgba(203,213,225,.2); color: var(--silver); border: 1px solid var(--silver); }
+    .tag-bronze { background: rgba(217,119,6,.2); color: var(--bronze); border: 1px solid var(--bronze); }
+    .tag-accent { background: rgba(56,189,248,.18); color: var(--accent); }
+    .tag-rec { background: rgba(34,197,94,.2); color: var(--success); border: 1px solid var(--success); }
+    .table-wrap { overflow-x: auto; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    th, td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--text-muted); font-weight: 700; font-size: .74rem; text-transform: uppercase; }
+    tr.highlight-me { background: rgba(56,189,248,.14); font-weight: 700; }
+    .clickable-name { cursor: pointer; text-decoration: underline dotted var(--accent); text-underline-offset: 2px; }
+    .comp-header { background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card)); border: 1px solid var(--accent); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .bar-height-display { font-size: 2rem; font-weight: 900; color: var(--accent); text-align: center; margin: 6px 0; }
+    .attempts-dots { display: flex; justify-content: center; gap: 10px; margin: 8px 0; }
+    .dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .9rem; border: 2px solid var(--border); background: var(--bg-elevated); }
+    .dot.O { background: var(--success); color: #fff; border-color: var(--success); }
+    .dot.X { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .log-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: .86rem; max-height: 150px; overflow-y: auto; margin: 8px 0; }
+    .log-entry { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
+    .log-entry:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .wiki-article { background: var(--wiki-bg); border: 1px solid var(--wiki-border); border-radius: 8px; padding: 14px; }
+    .wiki-title { font-family: Georgia, serif; font-size: 1.55rem; border-bottom: 1px solid var(--wiki-border); padding-bottom: 4px; margin: 0 0 4px 0; }
+    .wiki-sub { font-size: .78rem; color: var(--text-muted); margin-bottom: 12px; }
+    .wiki-infobox { background: var(--wiki-box); border: 1px solid var(--wiki-border); border-radius: 6px; padding: 10px; margin-bottom: 14px; font-size: .82rem; }
+    .wiki-infobox-header { background: var(--accent); color: #fff; text-align: center; font-weight: 700; padding: 5px; border-radius: 4px; margin-bottom: 8px; }
+    .wiki-infobox table th { text-transform: none; color: var(--text); width: 44%; }
+    .wiki-h2 { font-family: Georgia, serif; font-size: 1.18rem; border-bottom: 1px solid var(--wiki-border); padding-bottom: 3px; margin: 16px 0 8px 0; }
+    .trophy-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .medal-box { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; }
+    .medal-count { font-size: 1.3rem; font-weight: 800; margin: 2px 0; }
+    .sub-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 2px; }
+    .sub-tab { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border); padding: 6px 11px; border-radius: 8px; font-size: .8rem; white-space: nowrap; }
+    .sub-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .hidden { display: none !important; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; max-width: 480px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 16px; box-shadow: var(--shadow); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span>HIGH JUMP</span><span class="badge" id="header-year">2027</span></div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="toggleTheme()">☀️ / 🌙</button>
+    <button class="btn-icon hidden" id="btn-retire-top" onclick="openRetireModal()">Mirovina</button>
+  </div>
+</header>
+
+<main id="app-root"></main>
+
+<nav class="bottom-nav hidden" id="bottom-nav">
+  <button class="nav-btn active" data-tab="season" onclick="switchTab('season')"><span class="ico">🏟️</span><span>Sezona</span></button>
+  <button class="nav-btn" data-tab="athlete" onclick="switchTab('athlete')"><span class="ico">📊</span><span>Profil</span></button>
+  <button class="nav-btn" data-tab="wiki" onclick="switchTab('wiki')"><span class="ico">📖</span><span>Wikipedia</span></button>
+  <button class="nav-btn" data-tab="cabinet" onclick="switchTab('cabinet')"><span class="ico">🏆</span><span>Vitrina</span></button>
+  <button class="nav-btn" data-tab="hof" onclick="switchTab('hof')"><span class="ico">🏛️</span><span>Hall of Fame</span></button>
+</nav>
+
+<div id="modal-container" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()"></div>
+
+<script>
+const MONTHS_HR = ["siječnja","veljače","ožujka","travnja","svibnja","lipnja","srpnja","kolovoza","rujna","listopada","studenoga","prosinca"];
+
+const COUNTRIES = [
+  { code:"UKR",iso:"ua",name:"Ukrajina",cont:"EUR",nr:2.10,fn:["Alina","Sofija","Oksana","Kateryna","Viktoria","Daria","Polina"],ln:["Bondarenko","Melnyk","Kravčenko","Ševčenko","Kovalenko","Tkachenko","Savchenko"] },
+  { code:"BUL",iso:"bg",name:"Bugarska",cont:"EUR",nr:2.09,fn:["Elena","Desislava","Simona","Ralitsa","Gabriela","Nikol","Teodora"],ln:["Ivanova","Georgieva","Dimitrova","Petrova","Nikolova","Todorova","Stoyanova"] },
+  { code:"CRO",iso:"hr",name:"Hrvatska",cont:"EUR",nr:2.08,fn:["Lucija","Mia","Petra","Klara","Nika","Elena","Sara","Marta","Ivana","Lana"],ln:["Kovačević","Babić","Horvat","Jurić","Matić","Perić","Vuković","Knežević","Novak","Božić"] },
+  { code:"RUS",iso:"ru",name:"Neutralni / Rusija",cont:"EUR",nr:2.07,fn:["Darja","Polina","Ksenija","Alisa","Varvara","Sofija","Anastasija"],ln:["Smirnova","Volkova","Morozova","Ivanova","Sokolova","Lebedeva","Kozlova"] },
+  { code:"SWE",iso:"se",name:"Švedska",cont:"EUR",nr:2.06,fn:["Sofie","Linn","Ebba","Maja","Astrid","Freja","Klara","Alva"],ln:["Andersson","Johansson","Karlsson","Nilsson","Eriksson","Larsson","Olsson","Persson"] },
+  { code:"GER",iso:"de",name:"Njemačka",cont:"EUR",nr:2.06,fn:["Lea","Johanna","Nele","Hannah","Mia","Emilia","Lina","Clara"],ln:["Müller","Schmidt","Schneider","Fischer","Weber","Meyer","Wagner","Becker"] },
+  { code:"RSA",iso:"za",name:"Južna Afrika",cont:"AFR",nr:2.06,fn:["Anika","Thandi","Zanele","Lerato","Naledi","Marelize","Ayanda"],ln:["Botha","Mokoena","Pretorius","Ndlovu","Smit","Dlamini","Nkosi"] },
+  { code:"BEL",iso:"be",name:"Belgija",cont:"EUR",nr:2.05,fn:["Elise","Julie","Lotte","Emma","Louise","Camille","Noor","Mila"],ln:["Peeters","Janssens","Maes","Jacobs","Mertens","Willems","Claes","Goossens"] },
+  { code:"USA",iso:"us",name:"SAD",cont:"NAM",nr:2.05,fn:["Madison","Aaliyah","Chloe","Savannah","Maya","Taylor","Lauren","Sydney"],ln:["Smith","Johnson","Williams","Brown","Jones","Miller","Davis","Wilson"] },
+  { code:"ESP",iso:"es",name:"Španjolska",cont:"EUR",nr:2.02,fn:["Lucía","Marta","Sofía","Paula","Claudia","Nuria","Carla","Alba"],ln:["García","Martínez","López","Sánchez","González","Pérez","Rodríguez","Ruiz"] },
+  { code:"ITA",iso:"it",name:"Italija",cont:"EUR",nr:2.04,fn:["Giulia","Chiara","Sofia","Aurora","Alice","Beatrice","Martina","Giorgia"],ln:["Rossi","Russo","Ferrari","Esposito","Bianchi","Romano","Colombo","Conti"] },
+  { code:"AUS",iso:"au",name:"Australija",cont:"OCE",nr:2.03,fn:["Emily","Chloe","Grace","Zoe","Hannah","Charlotte","Amelia","Isla"],ln:["Smith","Jones","Williams","Brown","Wilson","Taylor","Kelly","Walsh"] },
+  { code:"ROU",iso:"ro",name:"Rumunjska",cont:"EUR",nr:2.02,fn:["Andreea","Ioana","Maria","Teodora","Elena","Daria","Ana","Alexandra"],ln:["Popescu","Ionescu","Popa","Dumitru","Stan","Stoica","Gheorghe","Munteanu"] },
+  { code:"POL",iso:"pl",name:"Poljska",cont:"EUR",nr:2.02,fn:["Zuzanna","Julia","Maja","Alicja","Hanna","Oliwia","Wiktoria","Katarzyna"],ln:["Nowak","Kowalska","Wiśniewska","Wójcik","Kowalczyk","Kamińska","Zielińska"] },
+  { code:"KAZ",iso:"kz",name:"Kazahstan",cont:"ASI",nr:2.01,fn:["Amina","Madina","Dinara","Aruzhan","Kamila","Asel","Alina","Zhanel"],ln:["Sadykova","Nurgaliyeva","Alimova","Kassymova","Akhmetova","Omarova","Serikova"] },
+  { code:"NOR",iso:"no",name:"Norveška",cont:"EUR",nr:2.01,fn:["Nora","Emilie","Thea","Ingrid","Astrid","Sofie","Emma","Maja"],ln:["Hansen","Johansen","Olsen","Larsen","Andersen","Pedersen","Nilsen","Solberg"] },
+  { code:"LTU",iso:"lt",name:"Litva",cont:"EUR",nr:2.01,fn:["Gabija","Ieva","Eglė","Aistė","Monika","Emilija","Lėja","Kamilė"],ln:["Kazlauskaitė","Jankauskaitė","Petrauskaitė","Vaitkutė","Stankevičiūtė","Rimkutė"] },
+  { code:"GRE",iso:"gr",name:"Grčka",cont:"EUR",nr:2.03,fn:["Eleni","Maria","Katerina","Sofia","Ioanna","Dimitra","Georgia","Anna"],ln:["Papadopoulou","Georgiou","Nikolaou","Kosta","Vasilakis","Pappas","Petrou"] },
+  { code:"CUB",iso:"cu",name:"Kuba",cont:"NAM",nr:2.04,fn:["Camila","Dayana","Yanet","Daniela","Laura","Claudia","Amanda","Melissa"],ln:["Rodríguez","Pérez","González","Hernández","Díaz","Martínez","García","López"] },
+  { code:"AUT",iso:"at",name:"Austrija",cont:"EUR",nr:2.00,fn:["Anna","Katharina","Julia","Hannah","Lena","Sarah","Marie","Laura"],ln:["Gruber","Huber","Bauer","Wagner","Müller","Pichler","Steiner","Moser"] },
+  { code:"SLO",iso:"si",name:"Slovenija",cont:"EUR",nr:2.00,fn:["Neja","Zala","Eva","Tjaša","Lana","Sara","Nina","Nika"],ln:["Novak","Horvat","Kovačič","Krajnc","Zupančič","Potočnik","Kovač","Mlakar"] },
+  { code:"CZE",iso:"cz",name:"Češka",cont:"EUR",nr:2.00,fn:["Tereza","Eliška","Adéla","Natálie","Karolína","Klára","Anna","Viktorie"],ln:["Nováková","Svobodová","Novotná","Dvořáková","Černá","Procházková","Kučerová"] },
+  { code:"GBR",iso:"gb",name:"Velika Britanija",cont:"EUR",nr:1.99,fn:["Olivia","Amelia","Isla","Ava","Sophie","Charlotte","Jessica","Grace"],ln:["Smith","Jones","Taylor","Brown","Williams","Wilson","Davies","Evans"] },
+  { code:"CAN",iso:"ca",name:"Kanada",cont:"NAM",nr:1.99,fn:["Chloe","Sarah","Emma","Maya","Olivia","Hannah","Sophie","Ava"],ln:["Smith","Brown","Tremblay","Martin","Roy","Gagnon","Lee","Wilson"] },
+  { code:"SRB",iso:"rs",name:"Srbija",cont:"EUR",nr:1.98,fn:["Milica","Teodora","Jovana","Anja","Sara","Dunja","Sofija","Lena"],ln:["Jovanović","Petrović","Nikolić","Marković","Đorđević","Stojanović","Ilić"] },
+  { code:"UZB",iso:"uz",name:"Uzbekistan",cont:"ASI",nr:1.98,fn:["Madina","Dilnoza","Sevara","Malika","Aziza","Nigora","Shahnoza","Zarina"],ln:["Karimova","Rakhimova","Usmanova","Tursunova","Yusupova","Sharipova","Alimova"] },
+  { code:"JAM",iso:"jm",name:"Jamajka",cont:"NAM",nr:2.00,fn:["Daniella","Brianna","Tia","Shanice","Shania","Kayla","Sasha","Ashley"],ln:["Campbell","Brown","Clarke","Williams","Thomas","Gordon","Grant","Reid"] },
+  { code:"MNE",iso:"me",name:"Crna Gora",cont:"EUR",nr:1.97,fn:["Jelena","Milena","Ksenija","Tara","Ivana","Sofija","Maša","Teodora"],ln:["Popović","Marković","Vujović","Radović","Ivanović","Đukanović","Božović"] },
+  { code:"FIN",iso:"fi",name:"Finska",cont:"EUR",nr:1.97,fn:["Aino","Venla","Siiri","Emmi","Sofia","Helmi","Olivia","Lilja"],ln:["Korhonen","Virtanen","Mäkinen","Nieminen","Mäkelä","Hämäläinen","Laine"] },
+  { code:"NED",iso:"nl",name:"Nizozemska",cont:"EUR",nr:1.96,fn:["Emma","Julia","Lotte","Tess","Sophie","Mila","Sanne","Lisa"],ln:["de Jong","Jansen","de Vries","van den Berg","van Dijk","Bakker","Visser"] },
+  { code:"FRA",iso:"fr",name:"Francuska",cont:"EUR",nr:1.97,fn:["Camille","Léa","Manon","Chloé","Emma","Jade","Louise","Inès"],ln:["Martin","Bernard","Thomas","Petit","Robert","Richard","Durand","Dubois"] },
+  { code:"EST",iso:"ee",name:"Estonija",cont:"EUR",nr:1.96,fn:["Mia","Sofia","Emily","Hanna","Liis","Maarja","Laura","Triin"],ln:["Tamm","Saar","Sepp","Mägi","Kask","Kukk","Rebane","Ilves"] },
+  { code:"SUI",iso:"ch",name:"Švicarska",cont:"EUR",nr:1.97,fn:["Nina","Lea","Alina","Sara","Laura","Elena","Céline","Noémie"],ln:["Weber","Müller","Meier","Schmid","Keller","Huber","Schneider","Frei"] },
+  { code:"HUN",iso:"hu",name:"Mađarska",cont:"EUR",nr:2.00,fn:["Eszter","Zsófia","Réka","Boglárka","Anna","Dóra","Lili","Petra"],ln:["Nagy","Kovács","Tóth","Horváth","Szabó","Varga","Kiss","Molnár"] },
+  { code:"CYP",iso:"cy",name:"Cipar",cont:"EUR",nr:1.97,fn:["Maria","Andri","Eleni","Chrystalla","Nefeli","Katerina","Sofia","Ioanna"],ln:["Ioannou","Charalambous","Christodoulou","Georgiou","Nicolaou","Savva"] },
+  { code:"TUR",iso:"tr",name:"Turska",cont:"EUR",nr:1.94,fn:["Zeynep","Elif","Defne","Ece","Selin","Melis","Buse","Merve"],ln:["Yılmaz","Kaya","Demir","Şahin","Çelik","Yıldız","Aydın","Öztürk"] },
+  { code:"JPN",iso:"jp",name:"Japan",cont:"ASI",nr:1.96,fn:["Yui","Hina","Sakura","Aoi","Rin","Miyu","Haruka","Ayaka"],ln:["Sato","Suzuki","Tanaka","Watanabe","Yamamoto","Ito","Takahashi","Kobayashi"] },
+  { code:"CHN",iso:"cn",name:"Kina",cont:"ASI",nr:1.97,fn:["Wei","Mei","Lin","Yue","Xin","Jing","Ying","Yan"],ln:["Wang","Liu","Zhang","Chen","Li","Zhao","Huang","Zhou"] },
+  { code:"COL",iso:"co",name:"Kolumbija",cont:"SAM",nr:1.94,fn:["Valeria","Camila","Sofía","Daniela","Mariana","Luciana","Isabella","Paula"],ln:["Gómez","López","Martínez","Vargas","Rodríguez","González","Rojas","Silva"] },
+  { code:"BRA",iso:"br",name:"Brazil",cont:"SAM",nr:1.92,fn:["Beatriz","Larissa","Gabriela","Juliana","Camila","Amanda","Fernanda","Letícia"],ln:["Silva","Santos","Oliveira","Costa","Souza","Rodrigues","Almeida","Lima"] },
+  { code:"NGR",iso:"ng",name:"Nigerija",cont:"AFR",nr:1.95,fn:["Chidinma","Favour","Ngozi","Zainab","Amina","Blessing","Grace","Adaeze"],ln:["Okafor","Adeyemi","Balogun","Eze","Nwosu","Ibrahim","Ojo","Lawal"] },
+  { code:"GHA",iso:"gh",name:"Gana",cont:"AFR",nr:1.97,fn:["Abena","Akosua","Efua","Ama","Esi","Adwoa","Afia","Yaa"],ln:["Mensah","Owusu","Boateng","Osei","Appiah","Asante","Darko","Amoah"] },
+  { code:"NZL",iso:"nz",name:"Novi Zeland",cont:"OCE",nr:1.92,fn:["Sophie","Olivia","Ruby","Isla","Charlotte","Amelia","Mia","Ella"],ln:["Taylor","Wilson","Brown","Walker","Thompson","Smith","Jones","Williams"] },
+  { code:"IRL",iso:"ie",name:"Irska",cont:"EUR",nr:1.95,fn:["Aoife","Ciara","Niamh","Róisín","Saoirse","Orla","Chloe","Sarah"],ln:["Murphy","Kelly","O'Sullivan","Walsh","Byrne","O'Connor","Ryan","Doyle"] },
+  { code:"LCA",iso:"lc",name:"Sveta Lucija",cont:"NAM",nr:1.98,fn:["Shania","Kiana","Tia","Nia","Arielle","Jasmine","Sasha","Kayla"],ln:["Charles","Joseph","Louis","Pierre","Jean","Edward","Samuel","Francis"] },
+  { code:"SVK",iso:"sk",name:"Slovačka",cont:"EUR",nr:1.95,fn:["Lucia","Simona","Nina","Ema","Viktória","Sofia","Natália","Tereza"],ln:["Kováčová","Vargová","Tóthová","Molnárová","Horváthová","Nagyová","Balážová"] },
+  { code:"KOR",iso:"kr",name:"Južna Koreja",cont:"ASI",nr:1.93,fn:["Seo-yeon","Min-ji","Ha-eun","Ji-woo","Yoon-seo","Ji-min","Su-bin","Ye-rin"],ln:["Kim","Lee","Park","Choi","Jung","Kang","Cho","Yoon"] },
+  { code:"IND",iso:"in",name:"Indija",cont:"ASI",nr:1.92,fn:["Anjali","Priya","Kavya","Diya","Riya","Sneha","Neha","Aisha"],ln:["Singh","Sharma","Patel","Nair","Reddy","Gupta","Verma","Kumar"] },
+  { code:"BIH",iso:"ba",name:"Bosna i Hercegovina",cont:"EUR",nr:1.93,fn:["Amina","Sara","Lana","Emina","Marija","Ajla","Nejra","Katarina"],ln:["Hodžić","Kovačević","Hadžić","Marković","Petrović","Delić","Šimić"] },
+  { code:"MKD",iso:"mk",name:"Sjeverna Makedonija",cont:"EUR",nr:1.88,fn:["Sara","Jana","Sofia","Mila","Ana","Elena","Teodora","Tamara"],ln:["Stojanovska","Nikolovska","Trajkovska","Petrovska","Dimitrovska","Ilievska"] },
+  { code:"ALB",iso:"al",name:"Albanija",cont:"EUR",nr:1.90,fn:["Amelia","Ajla","Klea","Sara","Ema","Rea","Kejsi","Alesia"],ln:["Hoxha","Shehu","Kelmendi","Basha","Dema","Krasniqi","Gashi"] },
+  { code:"LAT",iso:"lv",name:"Latvija",cont:"EUR",nr:1.97,fn:["Sofija","Emīlija","Marta","Anna","Alise","Paula","Elza","Estere"],ln:["Bērziņa","Kalniņa","Ozoliņa","Jansone","Liepiņa","Krūmiņa"] },
+  { code:"DEN",iso:"dk",name:"Danska",cont:"EUR",nr:1.94,fn:["Alma","Ida","Clara","Freja","Sofia","Ella","Anna","Nora"],ln:["Jensen","Nielsen","Hansen","Pedersen","Andersen","Christensen","Larsen"] },
+  { code:"POR",iso:"pt",name:"Portugal",cont:"EUR",nr:1.92,fn:["Maria","Leonor","Matilde","Beatriz","Carolina","Mariana","Ana","Inês"],ln:["Silva","Santos","Ferreira","Pereira","Oliveira","Costa","Rodrigues"] },
+  { code:"ISL",iso:"is",name:"Island",cont:"EUR",nr:1.88,fn:["Katrín","Sigríður","Anna","Guðrún","Sara","Emilía","Hekla","Freyja"],ln:["Jónsdóttir","Sigurðardóttir","Guðmundsdóttir","Eiríksdóttir","Ólafsdóttir"] },
+  { code:"MDA",iso:"md",name:"Moldavija",cont:"EUR",nr:1.97,fn:["Sofia","Daria","Anastasia","Evelina","Amelia","Victoria","Maria","Alexandra"],ln:["Rusu","Cebanu","Lungu","Munteanu","Popa","Ursu","Cojocaru"] },
+  { code:"THA",iso:"th",name:"Tajland",cont:"ASI",nr:1.94,fn:["Nicha","Pim","Ploy","Fah","May","Kanya","Siri","Malee"],ln:["Srisai","Chaiyaporn","Rattana","Wongsawat","Thongchai","Sombat"] },
+  { code:"VIE",iso:"vn",name:"Vijetnam",cont:"ASI",nr:1.94,fn:["Linh","Anh","Trang","Mai","Lan","Hương","Thảo","Ngọc"],ln:["Nguyễn","Trần","Lê","Phạm","Hoàng","Vũ","Đặng"] },
+  { code:"TPE",iso:"tw",name:"Tajvan",cont:"ASI",nr:1.90,fn:["Ya-ting","Yu-ting","Chia-ling","Shu-fen","Yi-chün","Pei-shan"],ln:["Chen","Lin","Huang","Chang","Lee","Wang","Wu"] },
+  { code:"PHI",iso:"ph",name:"Filipini",cont:"ASI",nr:1.89,fn:["Angel","Althea","Princess","Sophia","Chloe","Bea","Mikaela","Nicole"],ln:["Santos","Reyes","Cruz","Bautista","Ocampo","Garcia","Mendoza"] },
+  { code:"INA",iso:"id",name:"Indonezija",cont:"ASI",nr:1.89,fn:["Putri","Siti","Dewi","Rani","Ayu","Nadia","Tari","Fitri"],ln:["Sari","Wati","Kusuma","Pratama","Saputra","Wijaya","Hidayat"] },
+  { code:"QAT",iso:"qa",name:"Katar",cont:"ASI",nr:1.86,fn:["Fatima","Maryam","Noura","Aisha","Hessa","Amna","Shaikha","Reem"],ln:["Al-Thani","Al-Kuwari","Al-Mahmoud","Al-Sulaiti","Al-Naimi","Al-Attiyah"] },
+  { code:"IRI",iso:"ir",name:"Iran",cont:"ASI",nr:1.87,fn:["Fatemeh","Zahra","Maryam","Sara","Narges","Parisa","Hasti","Melika"],ln:["Mohammadi","Hosseini","Ahmadi","Rezaei","Karimi","Mousavi"] },
+  { code:"MAR",iso:"ma",name:"Maroko",cont:"AFR",nr:1.92,fn:["Salma","Aya","Kenza","Malak","Yasmine","Sara","Ines","Hajar"],ln:["El Amrani","Bennani","Tazi","El Idrissi","Berrada","Chraibi"] },
+  { code:"KEN",iso:"ke",name:"Kenija",cont:"AFR",nr:1.86,fn:["Faith","Beatrice","Mary","Grace","Joy","Esther","Mercy","Nancy"],ln:["Wanjiku","Kiprop","Chebet","Mutua","Otieno","Kibet","Njoroge"] },
+  { code:"EGY",iso:"eg",name:"Egipat",cont:"AFR",nr:1.88,fn:["Salma","Hana","Malak","Farida","Nour","Mariam","Habiba","Jana"],ln:["Mohamed","Ahmed","Hassan","Ali","Ibrahim","Mostafa","El-Sayed"] },
+  { code:"ETH",iso:"et",name:"Etiopija",cont:"AFR",nr:1.84,fn:["Selam","Tigist","Almaz","Meseret","Hanna","Bethlehem","Rahel"],ln:["Bekele","Tadesse","Tesfaye","Girma","Alemu","Kebede"] },
+  { code:"ALG",iso:"dz",name:"Alžir",cont:"AFR",nr:1.88,fn:["Amel","Ines","Lina","Manel","Meriem","Rania","Sarah","Yasmine"],ln:["Benali","Boudiaf","Mansouri","Saidi","Kaci","Zeroual"] },
+  { code:"TUN",iso:"tn",name:"Tunis",cont:"AFR",nr:1.88,fn:["Aya","Cyrine","Eya","Ines","Mariem","Nour","Ranim","Yasmine"],ln:["Trabelsi","Ben Ali","Gharbi","Jaziri","Mansouri","Mejri"] },
+  { code:"UGA",iso:"ug",name:"Uganda",cont:"AFR",nr:1.85,fn:["Grace","Sarah","Esther","Mercy","Joy","Sharon","Faith"],ln:["Nakamya","Mugisha","Okello","Kato","Namusoke","Ssemwogerere"] },
+  { code:"MEX",iso:"mx",name:"Meksiko",cont:"NAM",nr:1.97,fn:["Sofía","Valentina","Regina","Camila","Valeria","Ximena","Renata","María"],ln:["Hernández","García","Martínez","López","González","Pérez","Sánchez"] },
+  { code:"ARG",iso:"ar",name:"Argentina",cont:"SAM",nr:1.96,fn:["Sofía","Valentina","Martina","Lucía","Catalina","Julieta","Mía","Camila"],ln:["González","Rodríguez","Gómez","Fernández","López","Díaz","Martínez"] },
+  { code:"CHI",iso:"cl",name:"Čile",cont:"SAM",nr:1.86,fn:["Sofía","Emilia","Isidora","Florencia","Maite","Josefa","Amanda"],ln:["González","Muñoz","Rojas","Díaz","Pérez","Soto","Contreras"] },
+  { code:"PER",iso:"pe",name:"Peru",cont:"SAM",nr:1.84,fn:["Camila","Valeria","Luciana","Sofía","Alessia","Mía","Adriana"],ln:["Quispe","Flores","Rodríguez","Sánchez","García","Rojas","Chávez"] },
+  { code:"ECU",iso:"ec",name:"Ekvador",cont:"SAM",nr:1.85,fn:["Mía","Danna","Sofía","Emily","Camila","Isabella","Samantha"],ln:["Zambrano","Vera","Cedeño","Mendoza","Paredes","Castro","Ortiz"] },
+  { code:"VEN",iso:"ve",name:"Venecuela",cont:"SAM",nr:1.88,fn:["Camila","Isabella","Sofía","Valeria","Victoria","Valentina","Samantha"],ln:["González","Rodríguez","Pérez","Hernández","García","Martínez","Díaz"] },
+  { code:"TTO",iso:"tt",name:"Trinidad i Tobago",cont:"NAM",nr:1.95,fn:["Akilah","Chelsea","Jada","Khadijah","Renée","Tyra","Sade"],ln:["Pierre","Joseph","Williams","Thomas","Mohammed","Alexander"] }
+];
+
+const ATTR_META = {
+  jump:   { label:"Eksplozivni odraz", desc:"Najvažniji za maksimalnu visinu i preskakanje 2.00 m+." },
+  speed:  { label:"Brzina zaleta", desc:"Donosi energiju u zadnjem koraku i pomaže na visokim letvicama." },
+  tech:   { label:"Tehnika Flopa", desc:"Smanjuje rušenja i donosi čist prijelaz kukovima iznad letvice." },
+  mental: { label:"Mentalna snaga (Clutch)", desc:"Podiže šanse na 3. pokušaju i u velikim finalima (OI, SP, EP)." },
+  const:  { label:"Konstantnost", desc:"Stabilnost na nižim i srednjim visinama kroz cijelu sezonu." }
+};
+
+function flagHtml(isoOrCode) {
+  if (!isoOrCode) return "";
+  let iso = isoOrCode.toLowerCase();
+  if (iso.length === 3) {
+    const found = COUNTRIES.find(c => c.code.toLowerCase() === iso);
+    iso = found ? found.iso : "un";
+  }
+  return `<img class="flag-img" src="https://flagcdn.com/w40/${iso}.png" alt="${iso.toUpperCase()}" onerror="this.outerHTML='[${iso.toUpperCase()}] '">`;
+}
+
+function upsertRecord(list, prefix, text) {
+  const idx = list.findIndex(r => r.startsWith(prefix));
+  if (idx >= 0) list[idx] = text;
+  else list.push(text);
+}
+
+const INDOOR_MEETINGS_POOL = [
+  { name:"Hustopeče Skakački Miting",iso:"cz",type:"SILVER",cr:2.00,prestige:48 },
+  { name:"Banská Bystrica Zlatna ljestvica",iso:"sk",type:"GOLD",cr:2.06,prestige:62 },
+  { name:"Madrid Indoor Tour",iso:"es",type:"GOLD",cr:2.01,prestige:58 },
+  { name:"Cottbus Skakački Miting",iso:"de",type:"SILVER",cr:2.02,prestige:50 },
+  { name:"Trinec Beskydská laťka",iso:"cz",type:"SILVER",cr:2.00,prestige:48 },
+  { name:"Nehvizdy Skakački Miting",iso:"cz",type:"SILVER",cr:1.98,prestige:45 },
+  { name:"Karlsruhe Indoor Meeting",iso:"de",type:"GOLD",cr:2.05,prestige:60 },
+  { name:"Liévin Hauts-de-France",iso:"fr",type:"GOLD",cr:2.03,prestige:61 },
+  { name:"Beograd Indoor Meeting",iso:"rs",type:"GOLD",cr:2.00,prestige:58 },
+  { name:"Ostrava Czech Indoor Gala",iso:"cz",type:"GOLD",cr:2.02,prestige:59 },
+  { name:"New York Millrose Games",iso:"us",type:"GOLD",cr:2.01,prestige:62 },
+  { name:"Astana Indoor Meet",iso:"kz",type:"GOLD",cr:1.99,prestige:56 }
+];
+
+const OUTDOOR_MEETINGS_POOL = [
+  { name:"Doha Dijamantna liga",iso:"qa",type:"DL",cr:2.05,prestige:70 },
+  { name:"Rabat Meeting International",iso:"ma",type:"DL",cr:2.01,prestige:68 },
+  { name:"Rim Golden Gala (DL)",iso:"it",type:"DL",cr:2.04,prestige:72 },
+  { name:"Oslo Bislett Games (DL)",iso:"no",type:"DL",cr:2.05,prestige:73 },
+  { name:"Stockholm BAUHAUS-galan (DL)",iso:"se",type:"DL",cr:2.04,prestige:73 },
+  { name:"Pariz Dijamantna liga",iso:"fr",type:"DL",cr:2.10,prestige:76 },
+  { name:"Eugene Prefontaine Classic (DL)",iso:"us",type:"DL",cr:2.04,prestige:75 },
+  { name:"Monako Herculis (DL)",iso:"mc",type:"DL",cr:2.05,prestige:76 },
+  { name:"London Athletics Meet (DL)",iso:"gb",type:"DL",cr:2.05,prestige:75 },
+  { name:"Lausanne Athletissima (DL)",iso:"ch",type:"DL",cr:2.06,prestige:74 },
+  { name:"Chorzów Kamila Skolimowska (DL)",iso:"pl",type:"DL",cr:2.03,prestige:73 },
+  { name:"Xiamen Dijamantna liga",iso:"cn",type:"DL",cr:2.02,prestige:70 },
+  { name:"Hanžekovićev memorijal Zagreb",iso:"hr",type:"GOLD",cr:2.08,prestige:66 },
+  { name:"Ostrava Golden Spike",iso:"cz",type:"GOLD",cr:2.06,prestige:65 },
+  { name:"Turku Paavo Nurmi Games",iso:"fi",type:"GOLD",cr:2.01,prestige:62 },
+  { name:"Hengelo FBK Games",iso:"nl",type:"GOLD",cr:2.03,prestige:63 },
+  { name:"Székesfehérvár Gyulai István",iso:"hu",type:"GOLD",cr:2.02,prestige:63 },
+  { name:"Eberstadt Međunarodni miting",iso:"de",type:"GOLD",cr:2.06,prestige:64 }
+];
+
+const DL_FINALS_POOL = [
+  { name:"Finale Dijamantne lige (Zürich)",iso:"ch",cr:2.06 },
+  { name:"Finale Dijamantne lige (Bruxelles)",iso:"be",cr:2.05 },
+  { name:"Finale Dijamantne lige (Eugene)",iso:"us",cr:2.04 }
+];
+
+const KNOWN_HOSTS = {
+  WC:{2027:{city:"Peking",iso:"cn"},2029:{city:"London",iso:"gb"},2031:{city:"Tokio",iso:"jp"}},
+  WIC:{2028:{city:"Toruń",iso:"pl"},2030:{city:"Glasgow",iso:"gb"}},
+  OG:{2028:{city:"Los Angeles",iso:"us"},2032:{city:"Brisbane",iso:"au"},2036:{city:"Doha",iso:"qa"},2040:{city:"Madrid",iso:"es"}},
+  EUR_OUT:{2028:{city:"Chorzów",iso:"pl"},2030:{city:"Pariz",iso:"fr"}},
+  EUR_IN:{2027:{city:"Valencia",iso:"es"},2029:{city:"Birmingham",iso:"gb"}}
+};
+
+const HOST_POOLS = {
+  WORLD:[{city:"Budimpešta",iso:"hu"},{city:"Pariz",iso:"fr"},{city:"Berlin",iso:"de"},{city:"Rim",iso:"it"},{city:"Toronto",iso:"ca"},{city:"Seul",iso:"kr"},{city:"Madrid",iso:"es"},{city:"Stockholm",iso:"se"},{city:"Melbourne",iso:"au"},{city:"Istanbul",iso:"tr"},{city:"Nairobi",iso:"ke"},{city:"Osaka",iso:"jp"}],
+  EUR:[{city:"München",iso:"de"},{city:"Amsterdam",iso:"nl"},{city:"Zürich",iso:"ch"},{city:"Split",iso:"hr"},{city:"Göteborg",iso:"se"},{city:"Prag",iso:"cz"},{city:"Rim",iso:"it"},{city:"Beograd",iso:"rs"},{city:"Helsinki",iso:"fi"},{city:"Atena",iso:"gr"}],
+  NAM:[{city:"Lima",iso:"pe"},{city:"Toronto",iso:"ca"},{city:"Kingston",iso:"jm"},{city:"Austin",iso:"us"}],
+  SAM:[{city:"São Paulo",iso:"br"},{city:"Bogotá",iso:"co"},{city:"Buenos Aires",iso:"ar"},{city:"Santiago",iso:"cl"}],
+  ASI:[{city:"Doha",iso:"qa"},{city:"Tokio",iso:"jp"},{city:"Bangkok",iso:"th"},{city:"Almati",iso:"kz"}],
+  AFR:[{city:"Pretoria",iso:"za"},{city:"Accra",iso:"gh"},{city:"Lagos",iso:"ng"},{city:"Rabat",iso:"ma"}],
+  OCE:[{city:"Sydney",iso:"au"},{city:"Auckland",iso:"nz"},{city:"Perth",iso:"au"}]
+};
+
+function getHostCity(category, year, contCode="EUR") {
+  if (KNOWN_HOSTS[category] && KNOWN_HOSTS[category][year]) return KNOWN_HOSTS[category][year];
+  const pool = HOST_POOLS[category === "WORLD" ? "WORLD" : contCode] || HOST_POOLS.WORLD;
+  return pool[(year * 7 + category.length * 3) % pool.length];
+}
+
+const INITIAL_ALL_TIME_HEIGHTS = [
+  { name:"Jaroslava Mahučih",code:"UKR",mark:2.10,year:2024 },{ name:"Stefka Kostadinova",code:"BUL",mark:2.09,year:1987 },
+  { name:"Blanka Vlašić",code:"CRO",mark:2.08,year:2009 },{ name:"Anna Čičerova",code:"RUS",mark:2.07,year:2011 },
+  { name:"Ljudmila Andonova",code:"BUL",mark:2.07,year:1984 },{ name:"Kajsa Bergqvist",code:"SWE",mark:2.06,year:2003 },
+  { name:"Hestrie Cloete",code:"RSA",mark:2.06,year:2003 },{ name:"Jelena Slesarenko",code:"RUS",mark:2.06,year:2004 },
+  { name:"Ariane Friedrich",code:"GER",mark:2.06,year:2009 },{ name:"Marija Lasickene",code:"RUS",mark:2.06,year:2017 },
+  { name:"Tamara Bykova",code:"RUS",mark:2.05,year:1984 },{ name:"Heike Henkel",code:"GER",mark:2.05,year:1991 },
+  { name:"Inha Babakova",code:"UKR",mark:2.05,year:1995 },{ name:"Tia Hellebaut",code:"BEL",mark:2.05,year:2008 },
+  { name:"Chaunté Lowe",code:"USA",mark:2.05,year:2010 },{ name:"Silvia Costa",code:"CUB",mark:2.04,year:1989 },
+  { name:"Venelina Veneva",code:"BUL",mark:2.04,year:2001 },{ name:"Antonietta Di Martino",code:"ITA",mark:2.04,year:2011 },
+  { name:"Brigetta Barrett",code:"USA",mark:2.04,year:2013 },{ name:"Nicola Olyslagers",code:"AUS",mark:2.03,year:2024 },
+  { name:"Eleanor Patterson",code:"AUS",mark:2.02,year:2022 },{ name:"Julija Levčenko",code:"UKR",mark:2.02,year:2019 },
+  { name:"Vashti Cunningham",code:"USA",mark:2.02,year:2021 },{ name:"Iryna Geraščenko",code:"UKR",mark:2.00,year:2022 },
+  { name:"Lamara Distin",code:"JAM",mark:2.00,year:2024 }
+];
+
+const INITIAL_MEDAL_TABLES = {
+  OG:[
+    { name:"Iolanda Balaș",code:"ROU",gold:2,silver:0,bronze:0 },{ name:"Ulrike Meyfarth",code:"GER",gold:2,silver:1,bronze:0 },
+    { name:"Sara Simeoni",code:"ITA",gold:1,silver:2,bronze:0 },{ name:"Stefka Kostadinova",code:"BUL",gold:1,silver:1,bronze:0 },
+    { name:"Jaroslava Mahučih",code:"UKR",gold:1,silver:0,bronze:1 },{ name:"Marija Lasickene",code:"RUS",gold:1,silver:0,bronze:0 },
+    { name:"Tia Hellebaut",code:"BEL",gold:1,silver:0,bronze:0 },{ name:"Ruth Beitia",code:"ESP",gold:1,silver:0,bronze:0 },
+    { name:"Anna Čičerova",code:"RUS",gold:1,silver:0,bronze:1 },{ name:"Hestrie Cloete",code:"RSA",gold:0,silver:2,bronze:0 },
+    { name:"Nicola Olyslagers",code:"AUS",gold:0,silver:2,bronze:0 },{ name:"Blanka Vlašić",code:"CRO",gold:0,silver:1,bronze:1 }
+  ],
+  WC:[
+    { name:"Marija Lasickene",code:"RUS",gold:3,silver:0,bronze:0 },{ name:"Stefka Kostadinova",code:"BUL",gold:2,silver:0,bronze:0 },
+    { name:"Hestrie Cloete",code:"RSA",gold:2,silver:0,bronze:0 },{ name:"Blanka Vlašić",code:"CRO",gold:2,silver:2,bronze:0 },
+    { name:"Jaroslava Mahučih",code:"UKR",gold:1,silver:2,bronze:0 },{ name:"Inha Babakova",code:"UKR",gold:1,silver:2,bronze:2 },
+    { name:"Anna Čičerova",code:"RUS",gold:1,silver:2,bronze:1 },{ name:"Eleanor Patterson",code:"AUS",gold:1,silver:1,bronze:0 },
+    { name:"Kajsa Bergqvist",code:"SWE",gold:1,silver:0,bronze:2 },{ name:"Nicola Olyslagers",code:"AUS",gold:0,silver:0,bronze:1 }
+  ],
+  WIC:[
+    { name:"Stefka Kostadinova",code:"BUL",gold:5,silver:0,bronze:0 },{ name:"Blanka Vlašić",code:"CRO",gold:2,silver:1,bronze:1 },
+    { name:"Marija Lasickene",code:"RUS",gold:2,silver:0,bronze:0 },{ name:"Kajsa Bergqvist",code:"SWE",gold:2,silver:0,bronze:0 },
+    { name:"Nicola Olyslagers",code:"AUS",gold:1,silver:1,bronze:0 },{ name:"Jaroslava Mahučih",code:"UKR",gold:1,silver:1,bronze:0 },
+    { name:"Heike Henkel",code:"GER",gold:1,silver:0,bronze:1 },{ name:"Vashti Cunningham",code:"USA",gold:1,silver:2,bronze:1 }
+  ],
+  CC_EUR:[
+    { name:"Ruth Beitia",code:"ESP",gold:3,silver:0,bronze:0 },{ name:"Jaroslava Mahučih",code:"UKR",gold:3,silver:0,bronze:0 },
+    { name:"Iolanda Balaș",code:"ROU",gold:2,silver:1,bronze:0 },{ name:"Stefka Kostadinova",code:"BUL",gold:1,silver:0,bronze:0 },
+    { name:"Blanka Vlašić",code:"CRO",gold:1,silver:0,bronze:0 },{ name:"Kajsa Bergqvist",code:"SWE",gold:1,silver:0,bronze:1 },
+    { name:"Tia Hellebaut",code:"BEL",gold:1,silver:0,bronze:0 },{ name:"Marija Lasickene",code:"RUS",gold:1,silver:1,bronze:0 },
+    { name:"Angelina Topić",code:"SRB",gold:0,silver:1,bronze:1 }
+  ],
+  CIC_EUR:[
+    { name:"Stefka Kostadinova",code:"BUL",gold:4,silver:1,bronze:0 },{ name:"Heike Henkel",code:"GER",gold:2,silver:0,bronze:1 },
+    { name:"Marija Lasickene",code:"RUS",gold:2,silver:0,bronze:0 },{ name:"Jaroslava Mahučih",code:"UKR",gold:2,silver:0,bronze:0 },
+    { name:"Ruth Beitia",code:"ESP",gold:1,silver:4,bronze:1 },{ name:"Tia Hellebaut",code:"BEL",gold:1,silver:0,bronze:0 },
+    { name:"Kajsa Bergqvist",code:"SWE",gold:1,silver:1,bronze:0 }
+  ],
+  CC_ASI:[
+    { name:"Pooja Singh",code:"IND",gold:1,silver:0,bronze:0 },
+    { name:"Safina Sadullayeva",code:"UZB",gold:0,silver:1,bronze:0 },
+    { name:"Kristina Ovchinnikova",code:"KAZ",gold:1,silver:0,bronze:0 }
+  ],
+  CC_AFR:[
+    { name:"Lucienne N'Da",code:"CIV",gold:4,silver:2,bronze:2 },
+    { name:"Hestrie Cloete",code:"RSA",gold:3,silver:0,bronze:0 },
+    { name:"Lissa Labiche",code:"SEY",gold:2,silver:1,bronze:0 },
+    { name:"Awa Dioum-Ndiaye",code:"SEN",gold:2,silver:0,bronze:0 },
+    { name:"Anika Smit",code:"RSA",gold:1,silver:1,bronze:0 }
+  ],
+  CC_NAM:[
+    { name:"Rachel McCoy",code:"USA",gold:1,silver:0,bronze:0 },
+    { name:"Jennifer Rodríguez",code:"COL",gold:0,silver:1,bronze:0 }
+  ],
+  CC_SAM:[
+    { name:"Hellen Tenorio",code:"COL",gold:1,silver:0,bronze:0 },
+    { name:"Arielly Monteiro",code:"BRA",gold:0,silver:1,bronze:0 },
+    { name:"Valdiléia Martins",code:"BRA",gold:0,silver:0,bronze:1 }
+  ],
+  CC_OCE:[
+    { name:"Imogen Skelton",code:"NZL",gold:0,silver:2,bronze:0 }
+  ]
+};
+
+const INITIAL_ACTIVE_ROSTER = [
+  { name:"Jaroslava Mahučih",code:"UKR",age:25,pb:2.10,jump:94,speed:93,tech:93,mental:94,const:93,peakAge:28,medalsOG:2,medalsWC:3 },
+  { name:"Nicola Olyslagers",code:"AUS",age:30,pb:2.03,jump:89,speed:88,tech:92,mental:92,const:90,peakAge:29,medalsOG:2,medalsWC:1 },
+  { name:"Angelina Topić",code:"SRB",age:21,pb:1.98,jump:87,speed:88,tech:89,mental:88,const:87,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Eleanor Patterson",code:"AUS",age:30,pb:2.02,jump:88,speed:86,tech:88,mental:89,const:86,peakAge:28,medalsOG:0,medalsWC:2 },
+  { name:"Iryna Geraščenko",code:"UKR",age:31,pb:2.00,jump:85,speed:85,tech:88,mental:87,const:88,peakAge:28,medalsOG:1,medalsWC:0 },
+  { name:"Vashti Cunningham",code:"USA",age:28,pb:2.02,jump:87,speed:86,tech:84,mental:83,const:84,peakAge:27,medalsOG:0,medalsWC:1 },
+  { name:"Lamara Distin",code:"JAM",age:26,pb:2.00,jump:87,speed:86,tech:83,mental:82,const:82,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Christina Honsel",code:"GER",age:29,pb:1.98,jump:85,speed:84,tech:86,mental:84,const:85,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Morgan Lake",code:"GBR",age:29,pb:1.99,jump:86,speed:85,tech:83,mental:82,const:82,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Julija Levčenko",code:"UKR",age:29,pb:2.02,jump:84,speed:84,tech:86,mental:82,const:81,peakAge:26,medalsOG:0,medalsWC:1 },
+  { name:"Elena Kulichenko",code:"CYP",age:24,pb:1.97,jump:85,speed:84,tech:84,mental:83,const:83,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Safina Sadullayeva",code:"UZB",age:28,pb:1.97,jump:84,speed:83,tech:84,mental:83,const:83,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Nadežda Dubovickaja",code:"KAZ",age:28,pb:2.00,jump:84,speed:83,tech:84,mental:82,const:81,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Britt Weerman",code:"NED",age:23,pb:1.96,jump:84,speed:84,tech:85,mental:83,const:82,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Lia Apostolovski",code:"SLO",age:26,pb:1.95,jump:82,speed:82,tech:86,mental:84,const:84,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Nawal Meniker",code:"FRA",age:29,pb:1.96,jump:83,speed:83,tech:83,mental:81,const:81,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Maja Nilsson",code:"SWE",age:27,pb:1.96,jump:83,speed:82,tech:84,mental:82,const:82,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Elisabeth Pihela",code:"EST",age:22,pb:1.92,jump:81,speed:81,tech:83,mental:81,const:81,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Karmen Bruus",code:"EST",age:21,pb:1.96,jump:83,speed:82,tech:83,mental:82,const:80,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Jana Koščak",code:"CRO",age:20,pb:1.92,jump:82,speed:83,tech:81,mental:82,const:80,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Marija Vuković",code:"MNE",age:34,pb:1.97,jump:80,speed:78,tech:83,mental:84,const:80,peakAge:29,medalsOG:0,medalsWC:0 },
+  { name:"Ella Junnila",code:"FIN",age:28,pb:1.97,jump:83,speed:82,tech:83,mental:81,const:81,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Rose Yeboah",code:"GHA",age:25,pb:1.97,jump:84,speed:83,tech:81,mental:82,const:81,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Temitope Adeshina",code:"NGR",age:28,pb:1.97,jump:84,speed:83,tech:80,mental:81,const:80,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Maria Żodzik",code:"POL",age:29,pb:1.97,jump:84,speed:83,tech:83,mental:82,const:82,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Solène Gicquel",code:"FRA",age:32,pb:1.92,jump:79,speed:78,tech:82,mental:82,const:81,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Imke Onnen",code:"GER",age:32,pb:1.96,jump:80,speed:79,tech:83,mental:82,const:81,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Buse Savaşkan",code:"TUR",age:27,pb:1.92,jump:81,speed:81,tech:81,mental:81,const:80,peakAge:28,medalsOG:0,medalsWC:0 },
+  { name:"Michaela Hrubá",code:"CZE",age:28,pb:1.95,jump:81,speed:80,tech:83,mental:81,const:81,peakAge:27,medalsOG:0,medalsWC:0 },
+  { name:"Rachel Glenn",code:"USA",age:24,pb:2.00,jump:86,speed:86,tech:82,mental:82,const:81,peakAge:27,medalsOG:0,medalsWC:0 }
+];
+
+const CAREER_FOCUSES = [
+  { id:"indoor",name:"Kraljica dvorane",desc:"+3 na sve atribute tijekom dvoranske sezone (zima)." },
+  { id:"majors",name:"Majstorica velikih finala",desc:"+3.5 bonus u finalima OI, SP i Kontinentalnih prvenstava." },
+  { id:"records",name:"Lovac na rekorde",desc:"Veća šansa za preskakanje visina iznad osobnog rekorda." }
+];
+
+const ARCHETYPES = [
+  { id:"explosive",name:"Eksplozivna sprinterica",jump:79,speed:80,tech:70,mental:71,const:69 },
+  { id:"technician",name:"Majstorica Flop tehnike",jump:72,speed:71,tech:81,mental:74,const:77 },
+  { id:"clutch",name:"Čelični živci (Clutch)",jump:74,speed:73,tech:74,mental:82,const:75 },
+  { id:"balanced",name:"Svestrani talent",jump:75,speed:75,tech:75,mental:74,const:74 }
+];
+
+const SAVE_KEY = "high_jump_career_v6";
+const THEME_KEY = "high_jump_theme";
+const TARGET_ROSTER_SIZE = 72;
+
+let state = null, currentTab = "season", cabinetSubTab = "medals", hofSubTab = "heights", hofMedalCat = "OG", liveComp = null, draftChar = null;
+
+function getCountry(code) { return COUNTRIES.find(c => c.code === code) || { code, iso:code.slice(0,2).toLowerCase(), name:code, cont:"AFR", nr:1.90 }; }
+function fmt(m) { return m ? m.toFixed(2) + " m" : "—"; }
+function saveGame() { if (state) localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function loadGame() {
+  const t = localStorage.getItem(THEME_KEY); if (t) document.documentElement.setAttribute("data-theme", t);
+  const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
+  try { state = JSON.parse(raw); return true; } catch (e) { return false; }
+}
+function toggleTheme() {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next); localStorage.setItem(THEME_KEY, next);
+}
+
+function pickRandomSubset(arr, count) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
+  return copy.slice(0, count);
+}
+
+function getMajorEventsForYear(year, contCode) {
+  const events = [];
+  const contNames = { EUR:"Europsko prvenstvo", NAM:"Panameričko prvenstvo", SAM:"Južnoameričko prvenstvo", ASI:"Azijsko prvenstvo", AFR:"Afričko prvenstvo", OCE:"Prvenstvo Oceanije" };
+  const contName = contNames[contCode] || "Kontinentalno prvenstvo";
+  if (year % 2 === 0) {
+    const h = getHostCity("WIC", year, "WORLD");
+    events.push({ id:`wic_${year}`, name:`Svjetsko dvoransko prvenstvo — ${h.city} ${year}`, iso:h.iso, type:"WIC", env:"indoor", cr:2.06, norm:1.95, prestige:90, hasQual:true, contFilter:null });
+  } else if (contCode === "EUR") {
+    const h = getHostCity("EUR_IN", year, "EUR");
+    events.push({ id:`eic_${year}`, name:`Europsko dvoransko prvenstvo — ${h.city} ${year}`, iso:h.iso, type:"CIC", env:"indoor", cr:2.05, norm:1.92, prestige:80, hasQual:true, contFilter:"EUR" });
+  }
+  if (year % 4 === 0) {
+    const h = getHostCity("OG", year, "WORLD");
+    events.push({ id:`og_${year}`, name:`Olimpijske igre — ${h.city} ${year}`, iso:h.iso, type:"OG", env:"outdoor", cr:2.06, norm:1.96, prestige:100, hasQual:true, contFilter:null });
+  } else if (year % 2 === 1) {
+    const h = getHostCity("WC", year, "WORLD");
+    events.push({ id:`wc_${year}`, name:`Svjetsko prvenstvo — ${h.city} ${year}`, iso:h.iso, type:"WC", env:"outdoor", cr:2.09, norm:1.96, prestige:95, hasQual:true, contFilter:null });
+  }
+  if (year % 2 === 0) {
+    const h = getHostCity(contCode === "EUR" ? "EUR_OUT" : contCode, year, contCode);
+    events.push({ id:`ec_${year}`, name:`${contName} — ${h.city} ${year}`, iso:h.iso, type:"CC", env:"outdoor", cr:2.05, norm:1.90, prestige:82, hasQual:true, contFilter:contCode });
+  }
+  return events;
+}
+
+function generateSeasonCalendar(year, contCode) {
+  const majors = getMajorEventsForYear(year, contCode);
+  const indoorMajor = majors.find(m => m.env === "indoor");
+  const outdoorMajors = majors.filter(m => m.env === "outdoor");
+  const pickedIndoor = [...pickRandomSubset(INDOOR_MEETINGS_POOL.filter(m => m.type === "SILVER"), 1), ...pickRandomSubset(INDOOR_MEETINGS_POOL.filter(m => m.type === "GOLD"), indoorMajor ? 2 : 3)];
+  const cal = pickedIndoor.map((m, i) => ({ id:`in_${i}_${year}`, name:m.name, iso:m.iso, type:m.type, env:"indoor", cr:m.cr, norm:0, prestige:m.prestige, hasQual:false, contFilter:null }));
+  if (indoorMajor) cal.push(indoorMajor);
+  const dls = pickRandomSubset(OUTDOOR_MEETINGS_POOL.filter(m => m.type === "DL"), 4);
+  const golds = pickRandomSubset(OUTDOOR_MEETINGS_POOL.filter(m => m.type === "GOLD"), 2);
+  [dls[0], golds[0], dls[1], dls[2]].forEach((m, i) => cal.push({ id:`out_pre_${i}_${year}`, name:m.name, iso:m.iso, type:m.type, env:"outdoor", cr:m.cr, norm:0, prestige:m.prestige, hasQual:false, contFilter:null }));
+  outdoorMajors.forEach(m => cal.push(m));
+  [golds[1], dls[3]].forEach((m, i) => cal.push({ id:`out_post_${i}_${year}`, name:m.name, iso:m.iso, type:m.type, env:"outdoor", cr:m.cr, norm:0, prestige:m.prestige, hasQual:false, contFilter:null }));
+  const dlFinal = DL_FINALS_POOL[year % DL_FINALS_POOL.length];
+  cal.push({ id:`dl_final_${year}`, name:dlFinal.name, iso:dlFinal.iso, type:"DL_FINAL", env:"outdoor", cr:dlFinal.cr, norm:0, prestige:85, hasQual:false, contFilter:null });
+  return cal.map((ev, idx) => ({ ...ev, indexNum:idx+1, completed:false, skipped:false, userResult:null }));
+}
+
+function generateNewTalent(year, forcedCont = null) {
+  const pool = forcedCont ? COUNTRIES.filter(c => c.cont === forcedCont) : COUNTRIES;
+  const c = pool[Math.floor(Math.random() * pool.length)];
+  const fn = c.fn[Math.floor(Math.random() * c.fn.length)];
+  const ln = c.ln[Math.floor(Math.random() * c.ln.length)];
+  const isW = Math.random() < 0.06;
+  const base = isW ? 78 + Math.floor(Math.random() * 5) : 70 + Math.floor(Math.random() * 8);
+  return { name:`${fn} ${ln}`, code:c.code, age:18+Math.floor(Math.random()*8), pb:isW?+(1.90+Math.random()*0.04).toFixed(2):+(1.83+Math.random()*0.07).toFixed(2), jump:base+Math.floor(Math.random()*4), speed:base+Math.floor(Math.random()*4), tech:base+Math.floor(Math.random()*4), mental:base+Math.floor(Math.random()*3), const:base+Math.floor(Math.random()*3), peakAge:25+Math.floor(Math.random()*4), medalsOG:0, medalsWC:0 };
+}
+
+function initNewWorldIfNeeded() {
+  if (!state || !state.world) {
+    const nationalRecords = {};
+    COUNTRIES.forEach(c => nationalRecords[c.code] = { mark:c.nr, holder:"Povijesni rekord", year:2024 });
+    nationalRecords["UKR"] = { mark:2.10, holder:"Jaroslava Mahučih", year:2024 };
+    nationalRecords["CRO"] = { mark:2.08, holder:"Blanka Vlašić", year:2009 };
+    nationalRecords["BUL"] = { mark:2.09, holder:"Stefka Kostadinova", year:1987 };
+    const roster = JSON.parse(JSON.stringify(INITIAL_ACTIVE_ROSTER));
+    const conts = ["EUR","EUR","EUR","ASI","ASI","AFR","NAM","SAM","OCE"];
+    let i = 0; while (roster.length < TARGET_ROSTER_SIZE) { roster.push(generateNewTalent(2027, conts[i % conts.length])); i++; }
+    return {
+      year:2027, wr:{mark:2.10,holder:"Jaroslava Mahučih",code:"UKR",year:2024}, or:{mark:2.06,holder:"Jelena Slesarenko",code:"RUS",year:2004},
+      nationalRecords, roster, allTimeHeights:JSON.parse(JSON.stringify(INITIAL_ALL_TIME_HEIGHTS)), medalTables:JSON.parse(JSON.stringify(INITIAL_MEDAL_TABLES)),
+      hallOfFame:[
+        { name:"Stefka Kostadinova",code:"BUL",years:"1984–1997",pb:2.09,note:"Svjetska rekorderka 37 godina (2,09 m), olimpijska i dvostruka svjetska prvakinja." },
+        { name:"Blanka Vlašić",code:"CRO",years:"2000–2021",pb:2.08,note:"Drugi skok svih vremena (2,08 m), dvostruka svjetska prvakinja i dvostruka osvajačica OI medalje." },
+        { name:"Iolanda Balaș",code:"ROU",years:"1953–1967",pb:1.91,note:"Dvostruka olimpijska pobjednica, srušila svjetski rekord 14 puta." },
+        { name:"Marija Lasickene",code:"RUS",years:"2010–2024",pb:2.06,note:"Olimpijska pobjednica i trostruka uzastopna svjetska prvakinja." }
+      ], yearlyAwards:[]
+    };
+  }
+  return state.world;
+}
+
+function randomBirthDate() {
+  const month = Math.floor(Math.random() * 12);
+  const maxDay = month === 1 ? 28 : ([3,5,8,10].includes(month) ? 30 : 31);
+  return { day:1 + Math.floor(Math.random() * maxDay), month };
+}
+function rollAllRandom() {
+  const c = COUNTRIES[Math.floor(Math.random() * COUNTRIES.length)];
+  const arch = ARCHETYPES[Math.floor(Math.random() * ARCHETYPES.length)];
+  const focus = CAREER_FOCUSES[Math.floor(Math.random() * CAREER_FOCUSES.length)];
+  const bd = randomBirthDate(), j = () => Math.floor(Math.random() * 5) - 2;
+  draftChar = { name:`${c.fn[Math.floor(Math.random()*c.fn.length)]} ${c.ln[Math.floor(Math.random()*c.ln.length)]}`, code:c.code, age:18+Math.floor(Math.random()*4), birthDay:bd.day, birthMonth:bd.month, focus:focus.id, jump:Math.min(84,Math.max(66,arch.jump+j())), speed:Math.min(84,Math.max(66,arch.speed+j())), tech:Math.min(84,Math.max(66,arch.tech+j())), mental:Math.min(84,Math.max(66,arch.mental+j())), const:Math.min(84,Math.max(66,arch.const+j())) };
+}
+function rollCountryOnly() { draftChar.code = COUNTRIES[Math.floor(Math.random()*COUNTRIES.length)].code; rollNameOnly(); }
+function rollNameOnly() { const c = getCountry(draftChar.code); draftChar.name = `${c.fn[Math.floor(Math.random()*c.fn.length)]} ${c.ln[Math.floor(Math.random()*c.ln.length)]}`; }
+function rollBirthDateOnly() { const bd = randomBirthDate(); draftChar.birthDay = bd.day; draftChar.birthMonth = bd.month; }
+function rollAttrsOnly() { const a = ARCHETYPES[Math.floor(Math.random()*ARCHETYPES.length)], j = () => Math.floor(Math.random()*5)-2; draftChar.jump=Math.min(84,Math.max(66,a.jump+j())); draftChar.speed=Math.min(84,Math.max(66,a.speed+j())); draftChar.tech=Math.min(84,Math.max(66,a.tech+j())); draftChar.mental=Math.min(84,Math.max(66,a.mental+j())); draftChar.const=Math.min(84,Math.max(66,a.const+j())); }
+
+function renderCustomAttrSlider(key, val) {
+  const m = ATTR_META[key];
+  return `<div class="attr-item"><div class="attr-top"><span>${m.label}</span><span><strong id="val-${key}">${val}</strong>/99</span></div><div class="attr-desc">${m.desc}</div><input type="range" min="60" max="99" value="${val}" oninput="draftChar['${key}']=Number(this.value); document.getElementById('val-${key}').textContent=this.value;" /></div>`;
+}
+function renderAttrBar(key, val, plusBtn = false) {
+  const m = ATTR_META[key], pct = Math.min(100, Math.max(10, val));
+  return `<div class="attr-item"><div class="attr-top"><span>${m.label}</span><span><strong>${val}</strong>/99 ${plusBtn?`<button class="btn-success btn-sm" style="margin-left:6px;padding:2px 8px;" onclick="spendPoint('${key}')">+1</button>`:""}</span></div><div class="attr-desc">${m.desc}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+}
+
+function renderCreationScreen() {
+  if (!draftChar) rollAllRandom();
+  const worldYear = (state && state.world) ? state.world.year : 2027;
+  const birthYear = worldYear - draftChar.age;
+  document.getElementById("header-year").textContent = worldYear;
+  document.getElementById("bottom-nav").classList.add("hidden");
+  document.getElementById("btn-retire-top").classList.add("hidden");
+  const cOpts = COUNTRIES.map(ct => `<option value="${ct.code}" ${ct.code===draftChar.code?"selected":""}>${ct.name} (${ct.cont}, NR: ${ct.nr.toFixed(2)} m)</option>`).join("");
+  const aOpts = [17,18,19,20,21,22,23,24,25].map(a => `<option value="${a}" ${a===draftChar.age?"selected":""}>${a} god. (rođ. ${worldYear-a}.)</option>`).join("");
+  const fOpts = CAREER_FOCUSES.map(f => `<option value="${f.id}" ${f.id===draftChar.focus?"selected":""}>${f.name}</option>`).join("");
+  const selF = CAREER_FOCUSES.find(f => f.id === draftChar.focus);
+  document.getElementById("app-root").innerHTML = `
+    <div class="card">
+      <div class="card-title"><span>✨ Nova karijera (${worldYear}.)</span><button class="btn-secondary btn-sm" onclick="rollAllRandom(); renderCreationScreen()">🎲 Sve Random</button></div>
+      <label>Država nastupa (${COUNTRIES.length} nacija)</label>
+      <div class="row"><select onchange="draftChar.code=this.value; rollNameOnly(); renderCreationScreen()">${cOpts}</select><button class="btn-secondary" style="flex:0 0 auto" onclick="rollCountryOnly(); renderCreationScreen()">🎲</button></div>
+      <label>Ime i prezime</label>
+      <div class="row"><input type="text" id="inp-name" value="${draftChar.name}" oninput="draftChar.name=this.value" /><button class="btn-secondary" style="flex:0 0 auto" onclick="rollNameOnly(); renderCreationScreen()">🎲</button></div>
+      <div class="row" style="margin-top:8px;">
+        <div><label style="margin-top:0;">Početna dob</label><select onchange="draftChar.age=Number(this.value); renderCreationScreen()">${aOpts}</select></div>
+        <div><label style="margin-top:0;">Datum rođenja</label><div class="row"><div style="background:var(--bg-elevated);border:1px solid var(--border);padding:9px 10px;border-radius:10px;font-size:.88rem;text-align:center;">${draftChar.birthDay}. ${MONTHS_HR[draftChar.birthMonth]} ${birthYear}.</div><button class="btn-secondary" style="flex:0 0 auto;padding:9px 12px;" onclick="rollBirthDateOnly(); renderCreationScreen()">🎲</button></div></div>
+      </div>
+      <label>Fokus karijere</label><select onchange="draftChar.focus=this.value; renderCreationScreen()">${fOpts}</select><div class="muted" style="margin-top:4px;">💡 ${selF.desc}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;"><strong style="font-size:.9rem;">Početni atributi (ručno podesi klizače)</strong><button class="btn-secondary btn-sm" onclick="rollAttrsOnly(); renderCreationScreen()">🎲 Novi atributi</button></div>
+      <div class="attr-grid">${renderCustomAttrSlider("jump",draftChar.jump)}${renderCustomAttrSlider("speed",draftChar.speed)}${renderCustomAttrSlider("tech",draftChar.tech)}${renderCustomAttrSlider("mental",draftChar.mental)}${renderCustomAttrSlider("const",draftChar.const)}</div>
+      <div style="margin-top:14px;"><button class="btn-primary" onclick="startCareer()">🚀 Započni karijeru</button></div>
+    </div>`;
+}
+
+function startCareer() {
+  const nameVal = document.getElementById("inp-name").value.trim() || draftChar.name;
+  const world = initNewWorldIfNeeded(), c = getCountry(draftChar.code);
+  state = {
+    world,
+    player:{ name:nameVal,code:draftChar.code,birthDay:draftChar.birthDay,birthMonth:draftChar.birthMonth,birthYear:world.year-draftChar.age,age:draftChar.age,focus:draftChar.focus,jump:draftChar.jump,speed:draftChar.speed,tech:draftChar.tech,mental:draftChar.mental,const:draftChar.const,fatigue:0,skillPoints:0,pbOutdoor:0,pbIndoor:0,seasonBest:0,seasonBestIndoor:0,seasonPoints:0,seasonHistory:[],compHistory:[],medals:{OG:{gold:0,silver:0,bronze:0,items:[]},WC:{gold:0,silver:0,bronze:0,items:[]},WIC:{gold:0,silver:0,bronze:0,items:[]},CC:{gold:0,silver:0,bronze:0,items:[]},DL:{gold:0,silver:0,bronze:0,items:[]}},awards:[],recordsBroken:[],pbLog:[],retired:false },
+    calendar:generateSeasonCalendar(world.year, c.cont)
+  };
+  saveGame(); switchTab("season");
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById("bottom-nav").classList.remove("hidden");
+  document.getElementById("btn-retire-top").classList.remove("hidden");
+  document.getElementById("header-year").textContent = state.world.year;
+  document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-tab") === tab));
+  if (liveComp) { renderLiveCompetition(); return; }
+  if (tab === "season") renderSeasonTab();
+  else if (tab === "athlete") renderAthleteTab();
+  else if (tab === "wiki") renderWikiTab();
+  else if (tab === "cabinet") renderCabinetTab();
+  else if (tab === "hof") renderHofTab();
+}
+
+function openAthleteProfile(name) {
+  if (name === state.player.name) { switchTab("athlete"); return; }
+  const active = state.world.roster.find(r => r.name === name);
+  const hof = state.world.hallOfFame.find(h => h.name === name);
+  const ath = state.world.allTimeHeights.find(h => h.name === name);
+  let fromMedalTable = null;
+  Object.values(state.world.medalTables).forEach(tbl => {
+    const found = tbl.find(m => m.name === name);
+    if (found) fromMedalTable = found;
+  });
+  const c = getCountry((active || hof || ath || fromMedalTable || { code:"UKR" }).code);
+  const html = active
+    ? `<h3 style="margin-top:0;">${flagHtml(c.iso)} ${active.name}</h3><div class="muted">${c.name} • ${active.age} god. • Osobni rekord: <strong>${fmt(active.pb)}</strong></div><div class="row" style="margin:10px 0;text-align:center;"><div class="medal-box"><div class="muted">Odraz</div><strong>${active.jump}</strong></div><div class="medal-box"><div class="muted">Brzina</div><strong>${active.speed}</strong></div><div class="medal-box"><div class="muted">Tehnika</div><strong>${active.tech}</strong></div></div><div style="font-size:.86rem;">Medalje na OI: <strong>${active.medalsOG||0}</strong> • Medalje na SP: <strong>${active.medalsWC||0}</strong></div>`
+    : `<h3 style="margin-top:0;">${flagHtml(c.iso)} ${name}</h3><div class="muted">${c.name} • Povijesna atletičarka</div>${ath?`<p style="font-size:.9rem;">Najbolji skok u karijeri: <strong>${ath.mark.toFixed(2)} m</strong> (${ath.year}.)</p>`:""}${hof?`<p style="font-size:.86rem;">${hof.note}</p>`:""}`;
+  const modal = document.getElementById("modal-container"); modal.classList.remove("hidden");
+  modal.innerHTML = `<div class="modal-box">${html}<button class="btn-primary" style="margin-top:12px;" onclick="closeModal()">Zatvori</button></div>`;
+}
+
+function getWorldRankings() {
+  const p = state.player;
+  const arr = state.world.roster.map(r => { const rt = (r.jump+r.speed+r.tech+r.mental+r.const)/5; return { name:r.name, code:r.code, pb:r.pb, pts:Math.round(1150+(rt-80)*14+(r.pb-1.90)*480), isPlayer:false }; });
+  const pPB = Math.max(p.pbOutdoor, p.pbIndoor);
+  const pRt = (p.jump+p.speed+p.tech+p.mental+p.const)/5;
+  const pPts = (pPB === 0 && p.seasonPoints === 0) ? 0 : Math.round(1100 + (pRt - 75) * 14 + p.seasonPoints);
+  arr.push({ name:p.name, code:p.code, pb:pPB, pts:pPts, isPlayer:true });
+  return arr.sort((a,b) => b.pts - a.pts);
+}
+function getPlayerWorldRank() { const i = getWorldRankings().findIndex(x => x.isPlayer); return i >= 0 ? i + 1 : state.world.roster.length + 1; }
+
+function renderSeasonTab() {
+  const p = state.player, c = getCountry(p.code), fr = Math.max(0, 100 - p.fatigue), tot = state.calendar.length;
+  const nextEv = state.calendar.find(e => !e.completed && !e.skipped), rank = getPlayerWorldRank(), bestSB = Math.max(p.seasonBest, p.seasonBestIndoor);
+  let nextHtml = "";
+  if (!nextEv) nextHtml = `<div class="card" style="border-color:var(--success);"><div class="card-title"><span>🏁 Sezona ${state.world.year}. je završena!</span></div><button class="btn-success" style="width:100%;" onclick="endSeasonProcess()">➡️ Završi sezonu ${state.world.year}. i raspodijeli bodove</button></div>`;
+  else {
+    const q = !nextEv.hasQual || bestSB >= nextEv.norm || rank <= 28;
+    nextHtml = `<div class="card" style="border-color:var(--accent);"><div class="card-title"><span>Natjecanje ${nextEv.indexNum}/${tot}</span>${getEventBadge(nextEv.type)}</div><h3 style="margin:4px 0;">${flagHtml(nextEv.iso)} ${nextEv.name}</h3><div class="muted" style="margin-bottom:8px;">Uvjeti: <strong>${nextEv.env==="indoor"?"Dvorana":"Otvoreno"}</strong> • CR: <strong>${nextEv.cr.toFixed(2)} m</strong>${nextEv.hasQual?`<br>Norma: <strong>${nextEv.norm.toFixed(2)} m</strong> ili Top 28 (Tvoj rank: #${rank})`:""}</div>${!q?`<button class="btn-secondary" style="width:100%;" onclick="skipEvent('${nextEv.id}')">Nisi ispunila normu — Preskoči</button>`:`<div class="row"><button class="btn-primary" onclick="startCompetition('${nextEv.id}')">🏃‍♀️ Nastupi</button>${!nextEv.hasQual?`<button class="btn-secondary" onclick="skipEvent('${nextEv.id}')">Odmor (+25%)</button>`:""}</div>`}</div>`;
+  }
+  const calRows = state.calendar.map(ev => `<tr><td><strong>${ev.indexNum}/${tot}</strong> ${flagHtml(ev.iso)} ${ev.name}<br><span class="muted" style="font-size:.73rem;">${ev.env==="indoor"?"Dvorana":"Otvoreno"}</span></td><td>${getEventBadge(ev.type)}</td><td>${ev.completed&&ev.userResult?`<strong>${ev.userResult.place}.</strong> (${fmt(ev.userResult.mark)})`:(ev.skipped?`<span class="muted">Preskočeno</span>`:`<span class="muted">Čeka</span>`)}</td></tr>`).join("");
+  document.getElementById("app-root").innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:1.05rem;font-weight:800;">${flagHtml(c.iso)} ${p.name} (${p.age} god.)</div><div class="muted">PB: <strong>${fmt(Math.max(p.pbOutdoor,p.pbIndoor))}</strong> • SB ${state.world.year}: <strong>${fmt(bestSB)}</strong></div></div><div style="text-align:right;"><span class="tag tag-accent">Rank #${rank}</span><div class="muted" style="margin-top:4px;">Svježina: <strong style="color:${fr<40?'var(--danger)':'var(--success)'}">${fr}%</strong></div></div></div>${p.skillPoints>0?`<div style="margin-top:10px;background:rgba(34,197,94,.16);border:1px solid var(--success);padding:8px 10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:.84rem;">🌟 Imaš <strong>${p.skillPoints}</strong> bodova!</span><button class="btn-success btn-sm" onclick="switchTab('athlete')">Raspodijeli</button></div>`:""}</div>${nextHtml}<div class="card"><div class="card-title"><span>📅 Kalendar sezone ${state.world.year}.</span></div><div class="table-wrap"><table><thead><tr><th>Natjecanje</th><th>Razina</th><th>Rezultat</th></tr></thead><tbody>${calRows}</tbody></table></div></div>`;
+}
+
+function getEventBadge(t) {
+  const m = { OG:`<span class="tag tag-gold">OI</span>`,WC:`<span class="tag tag-gold">SP</span>`,WIC:`<span class="tag tag-silver">SP DVOR.</span>`,CC:`<span class="tag tag-bronze">KONT. PRV.</span>`,CIC:`<span class="tag tag-bronze">EP DVOR.</span>`,DL_FINAL:`<span class="tag tag-accent">DL FINALE</span>`,DL:`<span class="tag tag-accent">DL</span>`,GOLD:`<span class="tag tag-gold">GOLD</span>`,SILVER:`<span class="tag tag-silver">SILVER</span>` };
+  return m[t] || `<span class="tag tag-accent">${t}</span>`;
+}
+function skipEvent(evId) { const ev = state.calendar.find(e => e.id === evId); if (!ev) return; ev.skipped = true; state.player.fatigue = Math.max(0, state.player.fatigue - 25); saveGame(); renderSeasonTab(); }
+
+function startCompetition(evId) {
+  const ev = state.calendar.find(e => e.id === evId); if (!ev) return;
+  let pool = state.world.roster;
+  if (ev.contFilter) {
+    pool = state.world.roster.filter(r => getCountry(r.code).cont === ev.contFilter);
+    while (pool.length < 15) pool.push(generateNewTalent(state.world.year, ev.contFilter));
+  }
+  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, ev.hasQual ? Math.min(23, pool.length) : Math.min(11, pool.length));
+  const athletes = [
+    { name:state.player.name,code:state.player.code,isPlayer:true,jump:state.player.jump,speed:state.player.speed,tech:state.player.tech,mental:state.player.mental,const:state.player.const,fatigue:state.player.fatigue,best:0,totalMisses:0,missesAtBest:0,eliminated:false,active:false,startHeight:null,attemptsOnCurrent:[],history:{} },
+    ...shuffled.map(r => { const fs = Math.floor(Math.random()*5)-2; return { name:r.name,code:r.code,isPlayer:false,jump:r.jump+fs,speed:r.speed+fs,tech:r.tech,mental:r.mental,const:r.const,fatigue:Math.floor(Math.random()*15),best:0,totalMisses:0,missesAtBest:0,eliminated:false,active:false,startHeight:r.pb>=2.00?1.86:1.82,attemptsOnCurrent:[],history:{} }; })
+  ];
+  liveComp = { ev, stage:ev.hasQual?"qual":"final", currentHeight:ev.hasQual?1.80:1.82, logs:[`Dobrodošli na ${ev.name} (${ev.hasQual?"Kvalifikacije":"Finale"})!`], athletes, choosingStart:true, finishedStage:false };
+  renderLiveCompetition();
+}
+
+function getNextBarHeight(h) { return +(h + (h < 1.94 ? 0.04 : (h < 2.00 ? 0.03 : 0.02))).toFixed(2); }
+function calculateClearProbability(ath, height, approach="normal") {
+  const p = state.player; let b = 0;
+  if (ath.isPlayer) {
+    if (p.focus==="indoor" && liveComp.ev.env==="indoor") b += 2.5;
+    if (p.focus==="majors" && liveComp.stage==="final" && ["OG","WC","WIC","CC","CIC"].includes(liveComp.ev.type)) b += 3;
+    if (p.focus==="records" && height > Math.max(p.pbOutdoor, p.pbIndoor)) b += 2.5;
+  }
+  if (approach==="safe") b += 2.0; if (approach==="aggressive") b += (height >= 1.98 ? 3.0 : -2.0);
+  const eff = (ath.jump*0.35 + ath.speed*0.24 + ath.tech*0.23 + ath.mental*0.10 + ath.const*0.08) + b - (ath.fatigue||0)*0.14;
+  let prob = 1 / (1 + Math.exp(-(eff - (60 + (height - 1.80) * 140)) * 0.27));
+  if (ath.attemptsOnCurrent.length === 2) prob += (ath.mental - 75) * 0.003;
+  return Math.min(0.96, Math.max(0.02, prob));
+}
+function setPlayerStartHeight(h) {
+  const me = liveComp.athletes.find(a => a.isPlayer); me.startHeight = h; liveComp.choosingStart = false;
+  while (liveComp.currentHeight < h && !liveComp.finishedStage) { simulateAIAtCurrentHeight(); advanceBarHeight(); }
+  if (!liveComp.finishedStage && liveComp.currentHeight === h) { me.active = true; liveComp.logs.unshift(`Početna visina ${h.toFixed(2)} m je na redu.`); }
+  renderLiveCompetition();
+}
+function playerAttempt(approach) {
+  const me = liveComp.athletes.find(a => a.isPlayer); if (!me || me.eliminated || liveComp.finishedStage) return;
+  const h = liveComp.currentHeight; state.player.fatigue = Math.min(100, state.player.fatigue + 1.8); me.fatigue = state.player.fatigue;
+  if (Math.random() < calculateClearProbability(me, h, approach)) {
+    me.attemptsOnCurrent.push("O"); me.best = h; me.missesAtBest = me.attemptsOnCurrent.filter(x => x==="X").length;
+    liveComp.logs.unshift(`✅ ${h.toFixed(2)} m — PRESKOČENO (${me.attemptsOnCurrent.join("")})! ${checkAndRecordMarks(h)}`);
+    simulateAIAtCurrentHeight(); advanceBarHeight();
+  } else {
+    me.attemptsOnCurrent.push("X"); me.totalMisses++;
+    if (me.attemptsOnCurrent.length >= 3) { me.eliminated = true; liveComp.logs.unshift(`❌ ${h.toFixed(2)} m — Treće rušenje (XXX). Završila si s ${fmt(me.best)}.`); simulateAIAtCurrentHeight(); finishCurrentStage(); }
+    else liveComp.logs.unshift(`❌ ${h.toFixed(2)} m — Letvica pada! Preostalo pokušaja: ${3-me.attemptsOnCurrent.length}.`);
+  }
+  renderLiveCompetition();
+}
+function playerPassHeight() { const me = liveComp.athletes.find(a => a.isPlayer); if (!me || me.eliminated || liveComp.finishedStage) return; liveComp.logs.unshift(`⏭️ Propuštaš ${liveComp.currentHeight.toFixed(2)} m.`); simulateAIAtCurrentHeight(); advanceBarHeight(); renderLiveCompetition(); }
+function fastSimToHeight(targetH) {
+  const me = liveComp.athletes.find(a => a.isPlayer);
+  while (liveComp.currentHeight < targetH && !me.eliminated && !liveComp.finishedStage) {
+    const h = liveComp.currentHeight; if (!me.active && h >= me.startHeight) me.active = true;
+    if (me.active) {
+      while (me.attemptsOnCurrent.length < 3 && !me.attemptsOnCurrent.includes("O")) {
+        state.player.fatigue = Math.min(100, state.player.fatigue + 1.5); me.fatigue = state.player.fatigue;
+        if (Math.random() < calculateClearProbability(me, h, "normal")) { me.attemptsOnCurrent.push("O"); me.best = h; me.missesAtBest = me.attemptsOnCurrent.filter(x=>x==="X").length; liveComp.logs.unshift(`⚡ [Sim] ${h.toFixed(2)} m (${me.attemptsOnCurrent.join("")}). ${checkAndRecordMarks(h)}`); }
+        else { me.attemptsOnCurrent.push("X"); me.totalMisses++; if (me.attemptsOnCurrent.length >= 3) { me.eliminated = true; liveComp.logs.unshift(`⚡ [Sim] Ispala na ${h.toFixed(2)} m (XXX).`); } }
+      }
+    }
+    simulateAIAtCurrentHeight(); if (me.eliminated) { finishCurrentStage(); break; } advanceBarHeight();
+  }
+  renderLiveCompetition();
+}
+function simulateAIAtCurrentHeight() {
+  const h = liveComp.currentHeight;
+  liveComp.athletes.forEach(a => {
+    if (a.isPlayer || a.eliminated) return;
+    if (!a.active && h >= a.startHeight) a.active = true; if (!a.active) return;
+    if (a.attemptsOnCurrent.length === 0 && h < 1.96 && a.jump >= 90 && Math.random() < 0.22) return;
+    while (a.attemptsOnCurrent.length < 3 && !a.attemptsOnCurrent.includes("O")) {
+      if (Math.random() < calculateClearProbability(a, h, "normal")) { a.attemptsOnCurrent.push("O"); a.best = h; a.missesAtBest = a.attemptsOnCurrent.filter(x=>x==="X").length; const r = state.world.roster.find(x=>x.name===a.name); if (r && h > r.pb) r.pb = h; }
+      else { a.attemptsOnCurrent.push("X"); a.totalMisses++; if (a.attemptsOnCurrent.length >= 3) a.eliminated = true; }
+    }
+  });
+}
+function recordHeightHistory() {
+  const hKey = liveComp.currentHeight.toFixed(2);
+  liveComp.athletes.forEach(a => {
+    if (a.attemptsOnCurrent.length > 0) a.history[hKey] = a.attemptsOnCurrent.join("");
+    else if (!a.history[hKey]) a.history[hKey] = "—";
+  });
+}
+function advanceBarHeight() {
+  recordHeightHistory();
+  const rem = liveComp.athletes.filter(a => !a.eliminated);
+  if (rem.length === 0 || (liveComp.stage === "qual" && rem.length <= 12 && liveComp.currentHeight >= 1.88)) { finishCurrentStage(); return; }
+  liveComp.currentHeight = getNextBarHeight(liveComp.currentHeight);
+  liveComp.athletes.forEach(a => { if (!a.eliminated) { a.attemptsOnCurrent = []; if (!a.active && liveComp.currentHeight >= a.startHeight) a.active = true; } });
+  const me = liveComp.athletes.find(a => a.isPlayer);
+  if (me && me.eliminated) {
+    while (liveComp.athletes.some(a => !a.eliminated) && liveComp.currentHeight <= 2.16) {
+      simulateAIAtCurrentHeight();
+      recordHeightHistory();
+      const r = liveComp.athletes.filter(a => !a.eliminated);
+      if (r.length === 0 || (liveComp.stage === "qual" && r.length <= 12 && liveComp.currentHeight >= 1.88)) break;
+      liveComp.currentHeight = getNextBarHeight(liveComp.currentHeight);
+      liveComp.athletes.forEach(a => { if (!a.eliminated) { a.attemptsOnCurrent = []; if (!a.active && liveComp.currentHeight >= a.startHeight) a.active = true; } });
+    }
+    finishCurrentStage();
+  }
+}
+function sortStandings(list) { return [...list].sort((a,b) => (b.best-a.best) || (a.missesAtBest-b.missesAtBest) || (a.totalMisses-b.totalMisses)); }
+function finishCurrentStage() { recordHeightHistory(); liveComp.finishedStage = true; liveComp.standings = sortStandings(liveComp.athletes); }
+function proceedAfterStage() {
+  const sorted = liveComp.standings, meIdx = sorted.findIndex(a => a.isPlayer), me = sorted[meIdx];
+  if (liveComp.stage === "qual") {
+    const top12 = sorted.slice(0, 12);
+    if (!top12.some(a => a.isPlayer)) { recordCompetitionOutcome(meIdx+1, me.best, true, sorted); liveComp = null; saveGame(); switchTab("season"); return; }
+    liveComp = { ev:liveComp.ev, stage:"final", currentHeight:1.84, logs:[`🔥 Prošla si kvalifikacije (${meIdx+1}.)! Dobrodošla u FINALE!`], athletes:top12.map(a => ({...a,best:0,totalMisses:0,missesAtBest:0,eliminated:false,active:false,startHeight:a.isPlayer?null:(a.jump>=89?1.88:1.84),attemptsOnCurrent:[],history:{}})), choosingStart:true, finishedStage:false };
+    renderLiveCompetition(); return;
+  }
+  recordCompetitionOutcome(meIdx+1, me.best, false, sorted); liveComp = null; saveGame(); switchTab("season");
+}
+
+function checkAndRecordMarks(h) {
+  const p = state.player, w = state.world, ev = liveComp.ev; let tags = [];
+  if (ev.env === "indoor") { if (h > p.pbIndoor) { p.pbIndoor = h; tags.push("PB"); p.pbLog.push(`${w.year}. — ${h.toFixed(2)} m (Dvorana)`); } if (h > p.seasonBestIndoor) p.seasonBestIndoor = h; }
+  else { if (h > p.pbOutdoor) { p.pbOutdoor = h; tags.push("PB"); p.pbLog.push(`${w.year}. — ${h.toFixed(2)} m (Otvoreno)`); } if (h > p.seasonBest) p.seasonBest = h; }
+  const nr = w.nationalRecords[p.code];
+  if (nr && h > nr.mark) { nr.mark = h; nr.holder = p.name; nr.year = w.year; tags.push("NR!"); upsertRecord(p.recordsBroken, "NR (", `NR (${getCountry(p.code).name}): ${h.toFixed(2)} m (${w.year}.)`); }
+  if (h > ev.cr) { ev.cr = h; tags.push("CR!"); }
+  if (ev.type === "OG" && h > w.or.mark) { w.or = { mark:h, holder:p.name, code:p.code, year:w.year }; tags.push("OR!"); upsertRecord(p.recordsBroken, "Olimpijski rekord:", `Olimpijski rekord: ${h.toFixed(2)} m (${w.year}.)`); }
+  if (h > w.wr.mark) { w.wr = { mark:h, holder:p.name, code:p.code, year:w.year }; tags.push("WR!"); upsertRecord(p.recordsBroken, "Svjetski rekord:", `Svjetski rekord: ${h.toFixed(2)} m (${w.year}.)`); }
+  if (h >= 2.00) {
+    const ex = w.allTimeHeights.find(x => x.name === p.name);
+    if (ex) { if (h > ex.mark) { ex.mark = h; ex.year = w.year; } } else w.allTimeHeights.push({ name:p.name, code:p.code, mark:h, year:w.year });
+    w.allTimeHeights.sort((a,b) => b.mark - a.mark); if (w.allTimeHeights.length > 25) w.allTimeHeights.length = 25;
+  }
+  return tags.length ? `🏅 [${tags.join(" ")}]` : "";
+}
+
+function updateEternalMedalTable(key, ath, mk) {
+  const tbl = state.world.medalTables[key]; if (!tbl) return;
+  let row = tbl.find(m => m.name === ath.name);
+  if (!row) { row = { name:ath.name, code:ath.code, gold:0, silver:0, bronze:0 }; tbl.push(row); }
+  row[mk]++; tbl.sort((a,b) => (b.gold-a.gold) || (b.silver-a.silver) || (b.bronze-a.bronze));
+}
+
+function recordCompetitionOutcome(place, mark, missedInQual, finalStandings) {
+  const p = state.player, ev = liveComp.ev, w = state.world;
+  ev.completed = true; ev.userResult = { place, mark, missedInQual };
+  p.seasonPoints += Math.round(ev.prestige * (place===1?1.5:place===2?1.25:place===3?1.1:Math.max(0.2,(13-place)*0.08)));
+  p.compHistory.unshift({ year:w.year, eventName:ev.name, iso:ev.iso, type:ev.type, env:ev.env, place:missedInQual?`${place}. (Q)`:`${place}.`, mark, medal:(!missedInQual&&place<=3)?place:0 });
+  if (!missedInQual && finalStandings) {
+    const keys = ["gold","silver","bronze"];
+    finalStandings.slice(0, 3).forEach((ath, i) => {
+      if (ev.type==="OG") { updateEternalMedalTable("OG",ath,keys[i]); const r=w.roster.find(x=>x.name===ath.name); if(r) r.medalsOG=(r.medalsOG||0)+1; }
+      else if (ev.type==="WC") { updateEternalMedalTable("WC",ath,keys[i]); const r=w.roster.find(x=>x.name===ath.name); if(r) r.medalsWC=(r.medalsWC||0)+1; }
+      else if (ev.type==="WIC") updateEternalMedalTable("WIC",ath,keys[i]);
+      else if (ev.type==="CC" && ev.contFilter) updateEternalMedalTable("CC_"+ev.contFilter,ath,keys[i]);
+      else if (ev.type==="CIC" && ev.contFilter==="EUR") updateEternalMedalTable("CIC_EUR",ath,keys[i]);
+    });
+  }
+  if (!missedInQual && place <= 3) {
+    const mk = place===1?"gold":place===2?"silver":"bronze", entry = { year:w.year, event:ev.name, iso:ev.iso, mark };
+    if (["OG","WC","WIC","CC","CIC"].includes(ev.type)) { const cat = ev.type==="CIC"?"CC":ev.type; p.medals[cat][mk]++; p.medals[cat].items.push(entry); }
+    else if (ev.type==="DL_FINAL") { p.medals.DL[mk]++; p.medals.DL.items.push(entry); }
+  }
+  p.fatigue = Math.max(0, p.fatigue - 8);
+}
+
+function renderLiveCompetition() {
+  document.getElementById("bottom-nav").classList.add("hidden"); document.getElementById("btn-retire-top").classList.add("hidden");
+  const me = liveComp.athletes.find(a => a.isPlayer), h = liveComp.currentHeight, evNum = `${liveComp.ev.indexNum}/${state.calendar.length}`, fr = Math.max(0, 100 - state.player.fatigue);
+  if (liveComp.choosingStart) {
+    const hs = liveComp.stage==="qual"?[1.80,1.84,1.88,1.92]:[1.84,1.88,1.92,1.94];
+    document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name} • ${liveComp.stage==="qual"?"KVALIFIKACIJE":"FINALE"}</div><h3 style="margin:6px 0;">Odaberi početnu visinu</h3><div class="row" style="margin-top:10px;">${hs.map(v=>`<button class="btn-secondary" onclick="setPlayerStartHeight(${v})">${v.toFixed(2)} m</button>`).join("")}</div></div>`;
+    return;
+  }
+  if (liveComp.finishedStage) {
+    const sorted = liveComp.standings, meIdx = sorted.findIndex(a => a.isPlayer), madeFinal = liveComp.stage==="qual" && meIdx < 12;
+    const allHeightsSet = new Set();
+    sorted.forEach(a => Object.keys(a.history || {}).forEach(k => allHeightsSet.add(k)));
+    const heightCols = Array.from(allHeightsSet).sort((a, b) => Number(a) - Number(b));
+    const headCols = heightCols.map(hc => `<th style="text-align:center;">${hc}</th>`).join("");
+    const rows = sorted.map((a, i) => {
+      const cells = heightCols.map(hc => {
+        const res = (a.history && a.history[hc]) ? a.history[hc] : "—";
+        const color = res.includes("O") ? "var(--success)" : (res === "XXX" ? "var(--danger)" : "var(--text-muted)");
+        return `<td style="text-align:center;color:${color};font-weight:${res.includes('O')?'700':'400'};">${res}</td>`;
+      }).join("");
+      return `<tr class="${a.isPlayer?"highlight-me":""}"><td>${i+1}.</td><td>${flagHtml(a.code)} <span class="clickable-name" onclick="openAthleteProfile('${a.name.replace(/'/g,"\\'")}')">${a.name}</span></td>${cells}<td><strong>${fmt(a.best)}</strong></td><td>${a.totalMisses}</td></tr>`;
+    }).join("");
+    document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name} • KRAJ</div><h3 style="margin:6px 0;">Osvojila si ${meIdx+1}. mjesto (${fmt(sorted[meIdx].best)})</h3><button class="btn-primary" onclick="proceedAfterStage()">${liveComp.stage==="qual"&&madeFinal?"🔥 Nastavi u FINALE":"➡️ Povratak na sezonu"}</button></div><div class="card"><div class="card-title"><span>Službeni poredak</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th>${headCols}<th>Rezultat</th><th>Ruš.</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    return;
+  }
+  const dots = [0,1,2].map(i => `<div class="dot ${me.attemptsOnCurrent[i]||""}">${me.attemptsOnCurrent[i]||(i+1)}</div>`).join("");
+  const pS=Math.round(calculateClearProbability(me,h,"safe")*100), pN=Math.round(calculateClearProbability(me,h,"normal")*100), pA=Math.round(calculateClearProbability(me,h,"aggressive")*100);
+  const fBtns = [1.92,1.97,2.00].filter(t=>t>h).map(t=>`<button class="btn-secondary btn-sm" onclick="fastSimToHeight(${t})">⚡ Sim ${t.toFixed(2)}</button>`).join("");
+  const liveRows = sortStandings(liveComp.athletes).slice(0,12).map((a,i) => `<tr class="${a.isPlayer?"highlight-me":""}"><td>${i+1}.</td><td>${flagHtml(a.code)} ${a.name} ${a.eliminated?"❌":""}</td><td><strong>${fmt(a.best)}</strong></td><td>${a.attemptsOnCurrent.join("")||"-"}</td></tr>`).join("");
+  document.getElementById("app-root").innerHTML = `<div class="comp-header"><div style="display:flex;justify-content:space-between;font-size:.8rem;"><span class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name}</span><span>Svježina: <strong>${fr}%</strong></span></div><div class="bar-height-display">${h.toFixed(2)} m</div><div style="text-align:center;font-size:.82rem;" class="muted">Najbolji skok danas: <strong>${fmt(me.best)}</strong></div><div class="attempts-dots">${dots}</div><div class="row" style="margin-top:8px;"><button class="btn-success" onclick="playerAttempt('safe')">🛡️ Sigurno<br><span style="font-size:.7rem;">~${pS}%</span></button><button class="btn-primary" onclick="playerAttempt('normal')">🏃‍♀️ Standard<br><span style="font-size:.7rem;">~${pN}%</span></button><button class="btn-warning" onclick="playerAttempt('aggressive')">🔥 Rizik<br><span style="font-size:.7rem;">~${pA}%</span></button></div><div class="row" style="margin-top:8px;"><button class="btn-secondary btn-sm" onclick="playerPassHeight()">⏭️ Preskoči (-)</button>${fBtns}</div></div><div class="card"><div class="card-title"><span>🎙️ Prijenos uživo</span></div><div class="log-box">${liveComp.logs.slice(0,10).map(l=>`<div class="log-entry">${l}</div>`).join("")}</div></div><div class="card"><div class="card-title"><span>📋 Trenutni poredak</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Najbolje</th><th>Serija</th></tr></thead><tbody>${liveRows}</tbody></table></div></div>`;
+}
+
+function endSeasonProcess() {
+  const p = state.player, w = state.world, year = w.year, bestSB = Math.max(p.seasonBest, p.seasonBestIndoor), rank = getPlayerWorldRank();
+  p.seasonHistory.push({ year, age:p.age, sbOutdoor:p.seasonBest, sbIndoor:p.seasonBestIndoor, rank });
+  const top = getWorldRankings()[0];
+  if (top) { w.yearlyAwards.unshift({ year, award:"World Athlete of the Year", winner:top.name, code:top.code }); if (top.isPlayer) p.awards.push(`🏆 World Athlete of the Year (${year}.)`); }
+  let pts = 3; if (bestSB>=1.95) pts++; if (bestSB>=2.00) pts++; if (rank<=5) pts++; if (p.age>=30) pts=Math.max(1,pts-2);
+  p.skillPoints += pts; p.age++;
+  if (p.age > 30) { const d = p.age>=34?3:2; p.jump=Math.max(60,p.jump-d); p.speed=Math.max(60,p.speed-d); p.const=Math.max(65,p.const-1); }
+  p.seasonBest=0; p.seasonBestIndoor=0; p.seasonPoints=0; p.fatigue=0;
+  w.roster.forEach(r => { r.age++; if (r.age<=r.peakAge && Math.random()<0.65) { r.jump=Math.min(93,r.jump+1); r.speed=Math.min(92,r.speed+(Math.random()<0.6?1:0)); r.tech=Math.min(93,r.tech+(Math.random()<0.6?1:0)); } else if (r.age>30) { const d=r.age>=34?3:2; r.jump-=d; r.speed-=d; } });
+  w.roster = w.roster.filter(r => !(r.age>=37 || (r.age>=33 && Math.random()<0.38)));
+  while (w.roster.length < TARGET_ROSTER_SIZE) w.roster.push(generateNewTalent(year + 1));
+  w.year++; state.calendar = generateSeasonCalendar(w.year, getCountry(p.code).cont); saveGame();
+  const modal = document.getElementById("modal-container"); modal.classList.remove("hidden");
+  modal.innerHTML = `<div class="modal-box"><h3 style="margin-top:0;">📅 Sezona ${year}. završena</h3><p>Ušla si u <strong>${w.year}.</strong> godinu (dob: <strong>${p.age}</strong>).</p><p style="color:var(--success);font-weight:700;">🌟 +${pts} razvojnih bodova za atribute!</p><button class="btn-primary" onclick="closeModal(); switchTab('athlete')">Raspodijeli bodove</button></div>`;
+}
+function closeModal() { document.getElementById("modal-container").classList.add("hidden"); }
+
+function spendPoint(k) { if (state.player.skillPoints<=0 || state.player[k]>=99) return; state.player[k]++; state.player.skillPoints--; saveGame(); renderAthleteTab(); }
+function renderAthleteTab() {
+  const p = state.player, c = getCountry(p.code), can = p.skillPoints > 0, lastY = state.world.year - 1;
+  const sRows = p.seasonHistory.map(s=>`<tr><td><strong>${s.year}.</strong></td><td>${s.age}</td><td><strong>${fmt(s.sbOutdoor)}</strong></td><td>${fmt(s.sbIndoor)}</td><td>#${s.rank}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Završi prvu sezonu za statistiku.</td></tr>`;
+  const cRows = p.compHistory.filter(ch=>ch.year===lastY).map(ch=>`<tr><td><strong>${flagHtml(ch.iso)} ${ch.eventName}</strong></td><td>${ch.place}</td><td><strong>${fmt(ch.mark)}</strong></td></tr>`).join("") || `<tr><td colspan="3" class="muted">${p.seasonHistory.length===0?"Prva sezona je u tijeku.":"Nema nastupa u prošloj godini."}</td></tr>`;
+  document.getElementById("app-root").innerHTML = `<div class="card"><div class="card-title"><span>${flagHtml(c.iso)} ${p.name}</span><span class="tag tag-accent">${p.age} god.</span></div><div class="row" style="text-align:center;"><div class="medal-box"><div class="muted">PB Otvoreno</div><strong>${fmt(p.pbOutdoor)}</strong></div><div class="medal-box"><div class="muted">PB Dvorana</div><strong>${fmt(p.pbIndoor)}</strong></div><div class="medal-box"><div class="muted">NR (${c.code})</div><strong>${state.world.nationalRecords[p.code].mark.toFixed(2)} m</strong></div></div></div><div class="card"><div class="card-title"><span>Atributi i legenda</span>${can?`<span class="tag tag-rec">Bodovi: ${p.skillPoints}</span>`:`<span class="muted">0 bodova</span>`}</div><div class="attr-grid">${renderAttrBar("jump",p.jump,can)}${renderAttrBar("speed",p.speed,can)}${renderAttrBar("tech",p.tech,can)}${renderAttrBar("mental",p.mental,can)}${renderAttrBar("const",p.const,can)}</div></div><div class="card"><div class="card-title"><span>📈 Najbolji rezultati po sezonama (SB)</span></div><div class="table-wrap"><table><thead><tr><th>God.</th><th>Dob</th><th>Otvoreno</th><th>Dvorana</th><th>Rank</th></tr></thead><tbody>${sRows}</tbody></table></div></div><div class="card"><div class="card-title"><span>📋 Prošla sezona (${lastY}.) — ukupno: ${p.compHistory.length}</span></div><div class="table-wrap"><table><thead><tr><th>Natjecanje</th><th>Plasman</th><th>Visina</th></tr></thead><tbody>${cRows}</tbody></table></div></div>`;
+}
+
+function renderWikiTab() {
+  const p = state.player, c = getCountry(p.code), overallPB = Math.max(p.pbOutdoor, p.pbIndoor);
+  const g = p.medals.OG.gold+p.medals.WC.gold+p.medals.WIC.gold+p.medals.CC.gold;
+  const tot = ["OG","WC","WIC","CC"].reduce((a,k)=>a+p.medals[k].gold+p.medals[k].silver+p.medals[k].bronze,0);
+  const bd = `${p.birthDay||1}. ${MONTHS_HR[p.birthMonth||0]} ${p.birthYear}.`;
+  const mRows = p.compHistory.filter(ch=>["OG","WC","WIC","CC","CIC","DL_FINAL"].includes(ch.type)).map(m=>`<tr><td>${m.year}.</td><td>${flagHtml(m.iso)} ${m.eventName}</td><td><strong>${m.place}</strong></td><td>${fmt(m.mark)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Još nema nastupa na velikim natjecanjima.</td></tr>`;
+  document.getElementById("app-root").innerHTML = `<div class="wiki-article"><h1 class="wiki-title">${p.name}</h1><div class="wiki-sub">Izvor: Wikipedija • Ažurirano: ${state.world.year}.</div><div class="wiki-infobox"><div class="wiki-infobox-header">${p.name}</div><table><tr><th>Država</th><td>${flagHtml(c.iso)} ${c.name}</td></tr><tr><th>Rođenje</th><td>${bd} (dob: ${p.age})</td></tr><tr><th>PB (otvoreno / dvorana)</th><td><strong>${fmt(p.pbOutdoor)}</strong> / <strong>${fmt(p.pbIndoor)}</strong></td></tr><tr><th>Medalje (velika prv.)</th><td><strong>${tot}</strong> (${g} zlatnih)</td></tr><tr><th>Ukupno nastupa</th><td>${p.compHistory.length}</td></tr></table></div><p style="font-size:.9rem;"><strong>${p.name}</strong> (rođena ${bd}) atletičarka je iz zemlje <strong>${c.name}</strong> u disciplini <strong>skok u vis</strong>. Njezin najbolji skok u karijeri iznosi <strong>${fmt(overallPB)}</strong>${p.recordsBroken.length?`, a drži sljedeće rekorde: ${p.recordsBroken.join("; ")}.`:"."}</p><h2 class="wiki-h2">Nastupi na velikim natjecanjima</h2><div class="table-wrap"><table><thead><tr><th>God.</th><th>Natjecanje</th><th>Plasman</th><th>Rezultat</th></tr></thead><tbody>${mRows}</tbody></table></div></div>`;
+}
+
+function renderCabinetTab() {
+  const m = state.player.medals;
+  const st = `<div class="sub-tabs"><button class="sub-tab ${cabinetSubTab==='medals'?'active':''}" onclick="cabinetSubTab='medals'; renderCabinetTab()">🏆 Vitrina s medaljama</button><button class="sub-tab ${cabinetSubTab==='all'?'active':''}" onclick="cabinetSubTab='all'; renderCabinetTab()">📜 Svi nastupi po prvenstvima</button></div>`;
+  let body = "";
+  if (cabinetSubTab === "medals") {
+    body = [{k:"OG",t:"🥇 Olimpijske igre"},{k:"WC",t:"🌍 Svjetsko prvenstvo (otvoreno)"},{k:"WIC",t:"🏟️ Svjetsko dvoransko prvenstvo"},{k:"CC",t:"🏅 Kontinentalna prvenstva"},{k:"DL",t:"💎 Finale Dijamantne lige"}].map(s=>{const d=m[s.k];return `<div class="card"><div class="card-title"><span>${s.t}</span></div><div class="trophy-shelf"><div class="medal-box"><div style="color:var(--gold);font-weight:700;">ZLATO</div><div class="medal-count">${d.gold}</div></div><div class="medal-box"><div style="color:var(--silver);font-weight:700;">SREBRO</div><div class="medal-count">${d.silver}</div></div><div class="medal-box"><div style="color:var(--bronze);font-weight:700;">BRONCA</div><div class="medal-count">${d.bronze}</div></div></div></div>`;}).join("");
+  } else {
+    body = [{t:"🥇 Olimpijske igre",f:c=>c.type==="OG"},{t:"🌍 Svjetsko prvenstvo (otvoreno)",f:c=>c.type==="WC"},{t:"🏟️ Svjetsko dvoransko prvenstvo",f:c=>c.type==="WIC"},{t:"🏅 Kontinentalna prvenstva",f:c=>c.type==="CC"||c.type==="CIC"},{t:"💎 Finale Dijamantne lige",f:c=>c.type==="DL_FINAL"}].map(g=>{const l=state.player.compHistory.filter(g.f);return `<div class="card"><div class="card-title"><span>${g.t}</span></div>${l.length?l.map(ch=>`<div style="font-size:.84rem;padding:4px 0;border-bottom:1px dashed var(--border);">${flagHtml(ch.iso)} <strong>${ch.eventName}</strong> — ${ch.medal===1?"🥇 Zlato":ch.medal===2?"🥈 Srebro":ch.medal===3?"🥉 Bronca":ch.place+" mjesto"} (${fmt(ch.mark)})</div>`).join(""):`<div class="muted" style="font-size:.82rem;">Još nema nastupa.</div>`}</div>`;}).join("");
+  }
+  document.getElementById("app-root").innerHTML = st + body;
+}
+
+function renderHofTab() {
+  const w = state.world;
+  const tabs = `<div class="sub-tabs"><button class="sub-tab ${hofSubTab==='heights'?'active':''}" onclick="hofSubTab='heights'; renderHofTab()">📏 Top 25 Visina</button><button class="sub-tab ${hofSubTab==='medals'?'active':''}" onclick="hofSubTab='medals'; renderHofTab()">🥇 Vječne tablice</button><button class="sub-tab ${hofSubTab==='ranking'?'active':''}" onclick="hofSubTab='ranking'; renderHofTab()">🌐 Rang-lista</button><button class="sub-tab ${hofSubTab==='legends'?'active':''}" onclick="hofSubTab='legends'; renderHofTab()">🏛️ Kuća slavnih</button></div>`;
+  let body = "";
+  if (hofSubTab === "heights") {
+    body = `<div class="card"><div class="card-title"><span>📏 Top 25 svih vremena</span></div><div class="muted">WR: <strong>${w.wr.mark.toFixed(2)} m</strong> (${w.wr.holder})</div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Visina</th><th>God.</th></tr></thead><tbody>${w.allTimeHeights.map((it,i)=>`<tr class="${it.name===state.player.name?'highlight-me':''}"><td>${i+1}.</td><td>${flagHtml(it.code)} <span class="clickable-name" onclick="openAthleteProfile('${it.name.replace(/'/g,"\\'")}')"><strong>${it.name}</strong></span></td><td><strong>${it.mark.toFixed(2)} m</strong></td><td>${it.year}.</td></tr>`).join("")}</tbody></table></div></div>`;
+  } else if (hofSubTab === "medals") {
+    const cats = [{k:"OG",l:"OI"},{k:"WC",l:"SP"},{k:"WIC",l:"SP dvor."},{k:"CC_EUR",l:"EP"},{k:"CIC_EUR",l:"EP dvor."},{k:"CC_ASI",l:"Azijsko"},{k:"CC_AFR",l:"Afričko"},{k:"CC_NAM",l:"Panam."},{k:"CC_SAM",l:"J. Am."},{k:"CC_OCE",l:"Oceanija"}];
+    const ct = `<div class="sub-tabs">${cats.map(c=>`<button class="sub-tab ${hofMedalCat===c.k?'active':''}" onclick="hofMedalCat='${c.k}'; renderHofTab()">${c.l}</button>`).join("")}</div>`;
+    const list = w.medalTables[hofMedalCat] || [];
+    body = ct + `<div class="card"><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Z</th><th>S</th><th>B</th><th>Uk.</th></tr></thead><tbody>${list.map((m,i)=>`<tr class="${m.name===state.player.name?'highlight-me':''}"><td>${i+1}.</td><td>${flagHtml(m.code)} <span class="clickable-name" onclick="openAthleteProfile('${m.name.replace(/'/g,"\\'")}')"><strong>${m.name}</strong></span></td><td style="color:var(--gold);font-weight:800;">${m.gold}</td><td>${m.silver}</td><td>${m.bronze}</td><td><strong>${m.gold+m.silver+m.bronze}</strong></td></tr>`).join("")}</tbody></table></div></div>`;
+  } else if (hofSubTab === "ranking") {
+    const list = getWorldRankings();
+    body = `<div class="card"><div class="card-title"><span>🌐 World Athletics Rang-lista (${w.year}.) — ${list.length} skakačica</span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Atletičarka</th><th>PB</th><th>Bodovi</th></tr></thead><tbody>${list.map((r,i)=>`<tr class="${r.isPlayer?'highlight-me':''}"><td>#${i+1}</td><td>${flagHtml(r.code)} <span class="clickable-name" onclick="openAthleteProfile('${r.name.replace(/'/g,"\\'")}')"><strong>${r.name}</strong></span></td><td>${fmt(r.pb)}</td><td><strong>${r.pts}</strong></td></tr>`).join("")}</tbody></table></div></div>`;
+  } else {
+    body = w.hallOfFame.map(h=>`<div class="card"><div class="card-title"><span>${flagHtml(h.code)} <span class="clickable-name" onclick="openAthleteProfile('${h.name.replace(/'/g,"\\'")}')">${h.name}</span></span><span class="tag tag-gold">PB: ${h.pb.toFixed(2)} m</span></div><div class="muted">${h.years}</div><div style="font-size:.86rem;margin-top:4px;">${h.note}</div></div>`).join("");
+  }
+  document.getElementById("app-root").innerHTML = tabs + body;
+}
+
+function openRetireModal() {
+  const m = document.getElementById("modal-container"); m.classList.remove("hidden");
+  m.innerHTML = `<div class="modal-box"><h3 style="margin-top:0;">👋 Odlazak u mirovinu?</h3><p>Želiš li završiti karijeru za <strong>${state.player.name}</strong>?</p><div class="row"><button class="btn-secondary" onclick="closeModal()">Odustani</button><button class="btn-danger" onclick="confirmRetirement()">Potvrdi</button></div></div>`;
+}
+function confirmRetirement() {
+  const p = state.player, w = state.world, pb = Math.max(p.pbOutdoor, p.pbIndoor);
+  const g = p.medals.OG.gold + p.medals.WC.gold + p.medals.WIC.gold + p.medals.CC.gold;
+  p.retired = true;
+  if (pb >= 1.98 || g >= 1) w.hallOfFame.unshift({ name:p.name, code:p.code, years:`${p.birthYear+p.age- (w.year-(p.birthYear+p.age))}–${w.year}`, pb:pb||1.90, note:`Osvojila ${g} zlatnih medalja uz PB ${fmt(pb)}.` });
+  closeModal(); draftChar = null; saveGame(); renderCreationScreen();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (loadGame() && state && state.player && !state.player.retired) switchTab("season");
+  else renderCreationScreen();
+});
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
