@@ -819,12 +819,10 @@ function renderLiveCompetition() {
   }
   if (liveComp.finishedStage) {
     const sorted = liveComp.standings, meIdx = sorted.findIndex(a => a.isPlayer), madeFinal = liveComp.stage==="qual" && meIdx < 12;
-    const rows = sorted.map((a, i) => {
-      const hEntries = Object.entries(a.history || {}).filter(([, val]) => val && val !== "—");
-      const lastSeq = hEntries.length ? hEntries[hEntries.length - 1][1] : "-";
-      return `<tr class="${a.isPlayer?"highlight-me":""}"><td>${i+1}.</td><td style="white-space:normal;word-break:break-word;">${flagHtml(a.code)} <span class="clickable-name" onclick="openAthleteProfile('${a.name.replace(/'/g,"\\'")}')">${a.name}</span></td><td><strong>${fmt(a.best)}</strong></td><td class="muted">${lastSeq} (${a.totalMisses})</td></tr>`;
-    }).join("");
-    document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name} • KRAJ</div><h3 style="margin:6px 0;">Osvojeno ${meIdx+1}. mjesto (${fmt(sorted[meIdx].best)})</h3><button class="btn-primary" onclick="proceedAfterStage()">${liveComp.stage==="qual"&&madeFinal?"🔥 Nastavi u FINALE":"➡️ Povratak na sezonu"}</button></div><div class="card"><div class="card-title"><span>Službeni poredak</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Rezultat</th><th>Serija (Ruš.)</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    const rows = sorted.map((a, i) =>
+      `<tr class="${a.isPlayer?"highlight-me":""}"><td>${i+1}.</td><td>${flagHtml(a.code)} <span class="clickable-name" onclick="openAthleteProfile('${a.name.replace(/'/g,"\\'")}')">${a.name}</span></td><td><strong>${fmt(a.best)}</strong></td><td>${a.totalMisses}</td></tr>`
+    ).join("");
+    document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name} • KRAJ</div><h3 style="margin:6px 0;">Osvojeno ${meIdx+1}. mjesto (${fmt(sorted[meIdx].best)})</h3><button class="btn-primary" onclick="proceedAfterStage()">${liveComp.stage==="qual"&&madeFinal?"🔥 Nastavi u FINALE":"➡️ Povratak na sezonu"}</button></div><div class="card"><div class="card-title"><span>Službeni poredak</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Rezultat</th><th>Ruš.</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
     return;
   }
   const dots = [0,1,2].map(i => `<div class="dot ${me.attemptsOnCurrent[i]||""}">${me.attemptsOnCurrent[i]||(i+1)}</div>`).join("");
