@@ -67,9 +67,9 @@
     .tag-accent { background: rgba(56,189,248,.18); color: var(--accent); }
     .tag-rec { background: rgba(34,197,94,.2); color: var(--success); border: 1px solid var(--success); }
     .table-wrap { overflow-x: auto; margin-top: 6px; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; font-size: .78rem; }
-    th, td { padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { color: var(--text-muted); font-weight: 700; font-size: .7rem; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    th, td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--text-muted); font-weight: 700; font-size: .72rem; text-transform: uppercase; }
     tr.highlight-me { background: rgba(56,189,248,.14); font-weight: 700; }
     .clickable-name { cursor: pointer; text-decoration: underline dotted var(--accent); text-underline-offset: 2px; }
     .comp-header { background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card)); border: 1px solid var(--accent); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
@@ -819,19 +819,12 @@ function renderLiveCompetition() {
   }
   if (liveComp.finishedStage) {
     const sorted = liveComp.standings, meIdx = sorted.findIndex(a => a.isPlayer), madeFinal = liveComp.stage==="qual" && meIdx < 12;
-    const allHeightsSet = new Set();
-    sorted.forEach(a => Object.keys(a.history || {}).forEach(k => allHeightsSet.add(k)));
-    const heightCols = Array.from(allHeightsSet).sort((a, b) => Number(a) - Number(b));
-    const headCols = heightCols.map(hc => `<th style="text-align:center;">${hc}</th>`).join("");
     const rows = sorted.map((a, i) => {
-      const cells = heightCols.map(hc => {
-        const res = (a.history && a.history[hc]) ? a.history[hc] : "—";
-        const color = res.includes("O") ? "var(--success)" : (res === "XXX" ? "var(--danger)" : "var(--text-muted)");
-        return `<td style="text-align:center;color:${color};font-weight:${res.includes('O')?'700':'400'};">${res}</td>`;
-      }).join("");
-      return `<tr class="${a.isPlayer?"highlight-me":""}"><td>${i+1}.</td><td>${flagHtml(a.code)} <span class="clickable-name" onclick="openAthleteProfile('${a.name.replace(/'/g,"\\'")}')">${a.name}</span></td>${cells}<td><strong>${fmt(a.best)}</strong></td><td>${a.totalMisses}</td></tr>`;
+      const hEntries = Object.entries(a.history || {}).filter(([, val]) => val && val !== "—");
+      const lastSeq = hEntries.length ? hEntries[hEntries.length - 1][1] : "-";
+      return `<tr class="${a.isPlayer?"highlight-me":""}"><td>${i+1}.</td><td style="white-space:normal;word-break:break-word;">${flagHtml(a.code)} <span class="clickable-name" onclick="openAthleteProfile('${a.name.replace(/'/g,"\\'")}')">${a.name}</span></td><td><strong>${fmt(a.best)}</strong></td><td class="muted">${lastSeq} (${a.totalMisses})</td></tr>`;
     }).join("");
-    document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name} • KRAJ</div><h3 style="margin:6px 0;">Osvojeno ${meIdx+1}. mjesto (${fmt(sorted[meIdx].best)})</h3><button class="btn-primary" onclick="proceedAfterStage()">${liveComp.stage==="qual"&&madeFinal?"🔥 Nastavi u FINALE":"➡️ Povratak na sezonu"}</button></div><div class="card"><div class="card-title"><span>Službeni poredak</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th>${headCols}<th>Rez.</th><th>Ruš.</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name} • KRAJ</div><h3 style="margin:6px 0;">Osvojeno ${meIdx+1}. mjesto (${fmt(sorted[meIdx].best)})</h3><button class="btn-primary" onclick="proceedAfterStage()">${liveComp.stage==="qual"&&madeFinal?"🔥 Nastavi u FINALE":"➡️ Povratak na sezonu"}</button></div><div class="card"><div class="card-title"><span>Službeni poredak</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Rezultat</th><th>Serija (Ruš.)</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
     return;
   }
   const dots = [0,1,2].map(i => `<div class="dot ${me.attemptsOnCurrent[i]||""}">${me.attemptsOnCurrent[i]||(i+1)}</div>`).join("");
