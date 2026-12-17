@@ -1,8 +1,9 @@
-const CACHE_NAME = "high-jump-career-v6";
+const CACHE_NAME = "high-jump-career-v7";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon.png"
 ];
 
 self.addEventListener("install", (event) => {
