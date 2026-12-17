@@ -125,6 +125,7 @@
 <script>
 const MONTHS_HR = ["siječnja","veljače","ožujka","travnja","svibnja","lipnja","srpnja","kolovoza","rujna","listopada","studenoga","prosinca"];
 const MAJOR_EVENT_TYPES = ["OG","WC","WIC","CC","CIC"];
+const CONTINENT_NAMES = { EUR:"Europa", NAM:"Sjeverna i Srednja Amerika", SAM:"Južna Amerika", ASI:"Azija", AFR:"Afrika", OCE:"Oceanija" };
 
 const COUNTRIES = [
   { code:"UKR",iso:"ua",name:"Ukrajina",cont:"EUR",nr:2.10,cities:["Kijev","Lavov","Dnipro","Odesa"],fn:["Alina","Sofija","Oksana","Kateryna","Viktoria","Daria","Polina"],ln:["Bondarenko","Melnyk","Kravčenko","Ševčenko","Kovalenko","Tkachenko","Savchenko"] },
@@ -228,6 +229,19 @@ function upsertRecord(list, prefix, text) {
   const idx = list.findIndex(r => r.startsWith(prefix));
   if (idx >= 0) list[idx] = text;
   else list.push(text);
+}
+
+function recordPlayerAchievement(key, category, label, mark, year, eventName, iso) {
+  if (!state || !state.player) return;
+  if (!Array.isArray(state.player.brokenRecordsList)) state.player.brokenRecordsList = [];
+  const list = state.player.brokenRecordsList;
+  const entry = { key, category, label, mark: +Number(mark).toFixed(2), year, eventName, iso };
+  const idx = list.findIndex(item => item.key === key);
+  if (idx >= 0) {
+    if (entry.mark >= list[idx].mark) list[idx] = entry;
+  } else {
+    list.push(entry);
+  }
 }
 
 const INDOOR_MEETINGS_POOL = [
@@ -509,7 +523,7 @@ const ARCHETYPES = [
   { id:"balanced",name:"Svestrani talent",jump:75,speed:75,tech:75,mental:74,const:74 }
 ];
 
-const SAVE_KEY = "high_jump_career_v11";
+const SAVE_KEY = "high_jump_career_v12";
 const THEME_KEY = "high_jump_theme";
 const TARGET_ROSTER_SIZE = 72;
 
@@ -701,12 +715,13 @@ function initNewWorldIfNeeded() {
     nationalRecords["UKR"] = { mark:2.10, holder:"Jaroslava Mahučih", year:2024 };
     nationalRecords["CRO"] = { mark:2.08, holder:"Blanka Vlašić", year:2009 };
     nationalRecords["BUL"] = { mark:2.09, holder:"Stefka Kostadinova", year:1987 };
+    const continentalRecords = { EUR:2.10, NAM:2.05, SAM:1.96, ASI:2.01, AFR:2.06, OCE:2.03 };
     const roster = JSON.parse(JSON.stringify(INITIAL_ACTIVE_ROSTER));
     const conts = ["EUR","EUR","EUR","ASI","ASI","AFR","NAM","SAM","OCE"];
     let i = 0; while (roster.length < TARGET_ROSTER_SIZE) { roster.push(generateNewTalent(2027, conts[i % conts.length], roster)); i++; }
     return {
       year:2027, wr:{mark:2.10,holder:"Jaroslava Mahučih",code:"UKR",year:2024}, or:{mark:2.06,holder:"Jelena Slesarenko",code:"RUS",year:2004},
-      nationalRecords, roster, allTimeHeights:JSON.parse(JSON.stringify(INITIAL_ALL_TIME_HEIGHTS)), medalTables:JSON.parse(JSON.stringify(INITIAL_MEDAL_TABLES)),
+      nationalRecords, continentalRecords, roster, allTimeHeights:JSON.parse(JSON.stringify(INITIAL_ALL_TIME_HEIGHTS)), medalTables:JSON.parse(JSON.stringify(INITIAL_MEDAL_TABLES)),
       hallOfFame:[
         { name:"Stefka Kostadinova",code:"BUL",years:"1984–1997",pb:2.09,note:"Svjetska rekorderka 37 godina (2,09 m), olimpijska i dvostruka svjetska prvakinja." },
         { name:"Blanka Vlašić",code:"CRO",years:"2000–2021",pb:2.08,note:"Drugi skok svih vremena (2,08 m), dvostruka svjetska prvakinja i dvostruka osvajačica OI medalje." },
@@ -714,6 +729,9 @@ function initNewWorldIfNeeded() {
         { name:"Marija Lasickene",code:"RUS",years:"2010–2024",pb:2.06,note:"Olimpijska pobjednica i trostruka uzastopna svjetska prvakinja." }
       ], yearlyAwards:[]
     };
+  }
+  if (!state.world.continentalRecords) {
+    state.world.continentalRecords = { EUR:2.10, NAM:2.05, SAM:1.96, ASI:2.01, AFR:2.06, OCE:2.03 };
   }
   return state.world;
 }
@@ -782,7 +800,7 @@ function startCareer() {
   modalLocked = false;
   state = {
     world,
-    player:{ name:nameVal,code:draftChar.code,birthDay:draftChar.birthDay,birthMonth:draftChar.birthMonth,birthYear:world.year-draftChar.age,age:draftChar.age,focus:draftChar.focus,jump:draftChar.jump,speed:draftChar.speed,tech:draftChar.tech,mental:draftChar.mental,const:draftChar.const,fatigue:0,skillPoints:0,pbOutdoor:0,pbIndoor:0,seasonBest:0,seasonBestIndoor:0,seasonPoints:0,seasonHistory:[],compHistory:[],medals:{OG:{gold:0,silver:0,bronze:0,items:[]},WC:{gold:0,silver:0,bronze:0,items:[]},WIC:{gold:0,silver:0,bronze:0,items:[]},CC:{gold:0,silver:0,bronze:0,items:[]},NC:{gold:0,silver:0,bronze:0,items:[]},DL:{gold:0,silver:0,bronze:0,items:[]}},awards:[],recordsBroken:[],pbLog:[],retired:false },
+    player:{ name:nameVal,code:draftChar.code,birthDay:draftChar.birthDay,birthMonth:draftChar.birthMonth,birthYear:world.year-draftChar.age,age:draftChar.age,focus:draftChar.focus,jump:draftChar.jump,speed:draftChar.speed,tech:draftChar.tech,mental:draftChar.mental,const:draftChar.const,fatigue:0,skillPoints:0,pbOutdoor:0,pbIndoor:0,seasonBest:0,seasonBestIndoor:0,seasonPoints:0,seasonHistory:[],compHistory:[],medals:{OG:{gold:0,silver:0,bronze:0,items:[]},WC:{gold:0,silver:0,bronze:0,items:[]},WIC:{gold:0,silver:0,bronze:0,items:[]},CC:{gold:0,silver:0,bronze:0,items:[]},NC:{gold:0,silver:0,bronze:0,items:[]},DL:{gold:0,silver:0,bronze:0,items:[]}},awards:[],recordsBroken:[],brokenRecordsList:[],pbLog:[],retired:false },
     calendar:generateSeasonCalendar(world.year, c.cont, draftChar.code)
   };
   saveGame(); switchTab("season");
@@ -1078,11 +1096,24 @@ function proceedAfterStage() {
 }
 
 function checkAndRecordMarks(h) {
-  const p = state.player, w = state.world, ev = liveComp.ev; let tags = [];
+  const p = state.player, w = state.world, ev = liveComp.ev, cInfo = getCountry(p.code); let tags = [];
   if (ev.env === "indoor") { if (h > p.pbIndoor) { p.pbIndoor = h; tags.push("PB"); p.pbLog.push(`${w.year}. — ${h.toFixed(2)} m (Dvorana)`); } if (h > p.seasonBestIndoor) p.seasonBestIndoor = h; }
   else { if (h > p.pbOutdoor) { p.pbOutdoor = h; tags.push("PB"); p.pbLog.push(`${w.year}. — ${h.toFixed(2)} m (Otvoreno)`); } if (h > p.seasonBest) p.seasonBest = h; }
   const nr = w.nationalRecords[p.code];
-  if (nr && h > nr.mark) { nr.mark = h; nr.holder = p.name; nr.year = w.year; tags.push("NR!"); upsertRecord(p.recordsBroken, "NR (", `NR (${getCountry(p.code).name}): ${h.toFixed(2)} m (${w.year}.)`); }
+  if (nr && h > nr.mark) {
+    nr.mark = h; nr.holder = p.name; nr.year = w.year;
+    tags.push("NR!");
+    upsertRecord(p.recordsBroken, "NR (", `NR (${cInfo.name}): ${h.toFixed(2)} m (${w.year}.)`);
+    recordPlayerAchievement(`nr_${p.code}`, "Nacionalni rekord", `NR (${cInfo.code})`, h, w.year, ev.name, ev.iso);
+  }
+  const contCode = cInfo.cont;
+  if (w.continentalRecords && contCode && h > (w.continentalRecords[contCode] || 0)) {
+    w.continentalRecords[contCode] = h;
+    const contLabel = CONTINENT_NAMES[contCode] || contCode;
+    tags.push("AR!");
+    upsertRecord(p.recordsBroken, `Kontinentalni rekord (${contLabel}):`, `Kontinentalni rekord (${contLabel}): ${h.toFixed(2)} m (${w.year}.)`);
+    recordPlayerAchievement(`ar_${contCode}`, "Kontinentalni rekord", `Kontinentalni (${contLabel})`, h, w.year, ev.name, ev.iso);
+  }
   const isMajor = MAJOR_EVENT_TYPES.includes(ev.type);
   if (h > ev.cr) {
     ev.cr = h;
@@ -1090,10 +1121,21 @@ function checkAndRecordMarks(h) {
       liveComp.crBrokenByPlayer = true;
       tags.push("CR!");
       upsertRecord(p.recordsBroken, `CR (${ev.name}):`, `CR (${ev.name}): ${h.toFixed(2)} m (${w.year}.)`);
+      recordPlayerAchievement(`cr_${ev.type}`, "Rekord prvenstva (CR)", `CR (${ev.name})`, h, w.year, ev.name, ev.iso);
     }
   }
-  if (ev.type === "OG" && h > w.or.mark) { w.or = { mark:h, holder:p.name, code:p.code, year:w.year }; tags.push("OR!"); upsertRecord(p.recordsBroken, "Olimpijski rekord:", `Olimpijski rekord: ${h.toFixed(2)} m (${w.year}.)`); }
-  if (h > w.wr.mark) { w.wr = { mark:h, holder:p.name, code:p.code, year:w.year }; tags.push("WR!"); upsertRecord(p.recordsBroken, "Svjetski rekord:", `Svjetski rekord: ${h.toFixed(2)} m (${w.year}.)`); }
+  if (ev.type === "OG" && h > w.or.mark) {
+    w.or = { mark:h, holder:p.name, code:p.code, year:w.year };
+    tags.push("OR!");
+    upsertRecord(p.recordsBroken, "Olimpijski rekord:", `Olimpijski rekord: ${h.toFixed(2)} m (${w.year}.)`);
+    recordPlayerAchievement("or_og", "Olimpijski rekord (OR)", "Olimpijski rekord", h, w.year, ev.name, ev.iso);
+  }
+  if (h > w.wr.mark) {
+    w.wr = { mark:h, holder:p.name, code:p.code, year:w.year };
+    tags.push("WR!");
+    upsertRecord(p.recordsBroken, "Svjetski rekord:", `Svjetski rekord: ${h.toFixed(2)} m (${w.year}.)`);
+    recordPlayerAchievement("wr_world", "Svjetski rekord (WR)", "Svjetski rekord", h, w.year, ev.name, ev.iso);
+  }
   if (h >= 2.00) {
     syncAllTimeHeights(p.name, p.code, h, w.year);
   }
@@ -1227,7 +1269,7 @@ function formatMedalEntryLine(item, medalLabel, medalEmoji) {
 
 function renderCabinetTab() {
   const p = state.player;
-  const st = `<div class="sub-tabs"><button class="sub-tab ${cabinetSubTab==='medals'?'active':''}" onclick="cabinetSubTab='medals'; renderCabinetTab()">🏆 Vitrina s medaljama</button><button class="sub-tab ${cabinetSubTab==='all'?'active':''}" onclick="cabinetSubTab='all'; renderCabinetTab()">📜 Svi nastupi po prvenstvima</button></div>`;
+  const st = `<div class="sub-tabs"><button class="sub-tab ${cabinetSubTab==='medals'?'active':''}" onclick="cabinetSubTab='medals'; renderCabinetTab()">🏆 Vitrina s medaljama</button><button class="sub-tab ${cabinetSubTab==='all'?'active':''}" onclick="cabinetSubTab='all'; renderCabinetTab()">📜 Svi nastupi po prvenstvima</button><button class="sub-tab ${cabinetSubTab==='records'?'active':''}" onclick="cabinetSubTab='records'; renderCabinetTab()">🏅 Rekordi</button></div>`;
   let body = "";
   if (cabinetSubTab === "medals") {
     const cats = [
@@ -1253,7 +1295,7 @@ function renderCabinetTab() {
         });
       return `<div class="card"><div class="card-title"><span>${s.t}</span></div>${lines.length ? lines.join("") : `<div class="muted">Još nema osvojenih medalja.</div>`}</div>`;
     }).join("");
-  } else {
+  } else if (cabinetSubTab === "all") {
     body = [
       {t:"🥇 Olimpijske igre",f:c=>c.type==="OG"},
       {t:"🌍 Svjetsko prvenstvo (otvoreno)",f:c=>c.type==="WC"},
@@ -1263,6 +1305,19 @@ function renderCabinetTab() {
       {t:"🇺🇳 Nacionalna prvenstva (otvoreno)",f:c=>c.type==="NC"},
       {t:"💎 Finale Dijamantne lige",f:c=>c.type==="DL_FINAL"}
     ].map(g=>{const l=state.player.compHistory.filter(g.f);return `<div class="card"><div class="card-title"><span>${g.t}</span></div>${l.length?l.map(ch=>`<div style="font-size:.84rem;padding:4px 0;border-bottom:1px dashed var(--border);">${flagHtml(ch.iso)} <strong>${ch.year}.</strong> ${ch.eventName} — ${ch.type==="DL_FINAL"&&ch.medal===1?"💎 Dijamant":ch.medal===1?"🥇 Zlato":ch.medal===2?"🥈 Srebro":ch.medal===3?"🥉 Bronca":ch.place+" mjesto"} (${fmt(ch.mark)})${ch.crBroken?" <span class='tag tag-rec'>CR</span>":""}</div>`).join(""):`<div class="muted" style="font-size:.82rem;">Još nema nastupa.</div>`}</div>`;}).join("");
+  } else {
+    const recGroups = [
+      { cat:"Nacionalni rekord", title:"🇺🇳 Nacionalni rekordi" },
+      { cat:"Kontinentalni rekord", title:"🌐 Kontinentalni rekordi" },
+      { cat:"Rekord prvenstva (CR)", title:"🏟️ Rekordi prvenstava (CR)" },
+      { cat:"Olimpijski rekord (OR)", title:"🥇 Olimpijski rekord" },
+      { cat:"Svjetski rekord (WR)", title:"🌍 Svjetski rekord" }
+    ];
+    const items = Array.isArray(p.brokenRecordsList) ? p.brokenRecordsList : [];
+    body = recGroups.map(grp => {
+      const matching = items.filter(it => it.category === grp.cat);
+      return `<div class="card"><div class="card-title"><span>${grp.title}</span></div>${matching.length ? matching.map(it => `<div class="medal-line">${flagHtml(it.iso)} <strong>${it.label}</strong> — <strong>${fmt(it.mark)}</strong> (${it.year}.) <span class="muted">• ${it.eventName}</span></div>`).join("") : `<div class="muted">Još nije ostvaren rekord ove kategorije.</div>`}</div>`;
+    }).join("");
   }
   document.getElementById("app-root").innerHTML = st + body;
 }
