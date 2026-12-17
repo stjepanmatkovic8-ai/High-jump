@@ -120,7 +120,7 @@
   <button class="nav-btn" data-tab="hof" onclick="switchTab('hof')"><span class="ico">🏛️</span><span>Hall of Fame</span></button>
 </nav>
 
-<div id="modal-container" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()"></div>
+<div id="modal-container" class="modal-backdrop hidden" onclick="handleBackdropClick(event)"></div>
 
 <script>
 const MONTHS_HR = ["siječnja","veljače","ožujka","travnja","svibnja","lipnja","srpnja","kolovoza","rujna","listopada","studenoga","prosinca"];
@@ -419,11 +419,11 @@ const ARCHETYPES = [
   { id:"balanced",name:"Svestrani talent",jump:75,speed:75,tech:75,mental:74,const:74 }
 ];
 
-const SAVE_KEY = "high_jump_career_v7";
+const SAVE_KEY = "high_jump_career_v8";
 const THEME_KEY = "high_jump_theme";
 const TARGET_ROSTER_SIZE = 72;
 
-let state = null, currentTab = "season", cabinetSubTab = "medals", hofSubTab = "heights", hofMedalCat = "OG", liveComp = null, draftChar = null;
+let state = null, currentTab = "season", cabinetSubTab = "medals", hofSubTab = "heights", hofMedalCat = "OG", liveComp = null, draftChar = null, lastCareerSummary = null, modalLocked = false;
 
 function getCountry(code) { return COUNTRIES.find(c => c.code === code) || { code, iso:code.slice(0,2).toLowerCase(), name:code, cont:"AFR", nr:1.90 }; }
 function fmt(m) { return m ? m.toFixed(2) + " m" : "—"; }
@@ -443,14 +443,23 @@ function resetGameTo2027() {
   state = null;
   liveComp = null;
   draftChar = null;
-  closeModal();
+  lastCareerSummary = null;
+  modalLocked = false;
+  closeModal(true);
   renderCreationScreen();
 }
 
 function openReset2027Modal() {
+  modalLocked = false;
   const m = document.getElementById("modal-container");
   m.classList.remove("hidden");
   m.innerHTML = `<div class="modal-box"><h3 style="margin-top:0;">🔄 Reset svijeta na 2027.</h3><p>Želiš li obrisati spremljeni napredak i vratiti cijeli svijet na <strong>2027.</strong> godinu?</p><div class="row"><button class="btn-secondary" onclick="closeModal()">Odustani</button><button class="btn-danger" onclick="resetGameTo2027()">Resetiraj na 2027.</button></div></div>`;
+}
+
+function handleBackdropClick(event) {
+  if (event.target === event.currentTarget && !modalLocked) {
+    closeModal();
+  }
 }
 
 function pickRandomSubset(arr, count) {
@@ -544,6 +553,40 @@ function syncAllTimeHeights(name, code, mark, year) {
   if (list.length > 25) list.length = 25;
 }
 
+function addOrUpdateHallOfFame(entry) {
+  if (!state || !state.world || !entry || !entry.name) return;
+  const hof = state.world.hallOfFame;
+  const idx = hof.findIndex(h => h.name === entry.name);
+  if (idx >= 0) {
+    const prev = hof[idx];
+    hof[idx] = {
+      ...prev,
+      ...entry,
+      pb: Math.max(prev.pb || 0, entry.pb || 0)
+    };
+  } else {
+    hof.unshift(entry);
+  }
+}
+
+function maybeInductRetiredAI(r, year) {
+  const majorMedals = (r.medalsOG || 0) + (r.medalsWC || 0);
+  if ((r.pb || 0) >= 2.04 || majorMedals >= 2) {
+    const startEst = Math.max(2012, year - Math.min(14, Math.max(4, (r.age || 28) - 18)));
+    const yearsStr = `${startEst}–${year}.`;
+    const parts = [];
+    if ((r.pb || 0) >= 2.04) parts.push(`osobni rekord ${fmt(r.pb)}`);
+    if (majorMedals > 0) parts.push(`${majorMedals} medalja na OI/SP`);
+    addOrUpdateHallOfFame({
+      name: r.name,
+      code: r.code,
+      years: yearsStr,
+      pb: r.pb || 2.00,
+      note: `Članica Kuće slavnih (${parts.join(", ")}).`
+    });
+  }
+}
+
 function initNewWorldIfNeeded() {
   if (!state || !state.world) {
     const nationalRecords = {};
@@ -628,6 +671,8 @@ function startCareer() {
   const world = initNewWorldIfNeeded(), c = getCountry(draftChar.code);
   world.roster = world.roster.filter(r => (r.name || "").trim().toLowerCase() !== nameVal.trim().toLowerCase());
   while (world.roster.length < TARGET_ROSTER_SIZE) world.roster.push(generateNewTalent(world.year, null, world.roster));
+  lastCareerSummary = null;
+  modalLocked = false;
   state = {
     world,
     player:{ name:nameVal,code:draftChar.code,birthDay:draftChar.birthDay,birthMonth:draftChar.birthMonth,birthYear:world.year-draftChar.age,age:draftChar.age,focus:draftChar.focus,jump:draftChar.jump,speed:draftChar.speed,tech:draftChar.tech,mental:draftChar.mental,const:draftChar.const,fatigue:0,skillPoints:0,pbOutdoor:0,pbIndoor:0,seasonBest:0,seasonBestIndoor:0,seasonPoints:0,seasonHistory:[],compHistory:[],medals:{OG:{gold:0,silver:0,bronze:0,items:[]},WC:{gold:0,silver:0,bronze:0,items:[]},WIC:{gold:0,silver:0,bronze:0,items:[]},CC:{gold:0,silver:0,bronze:0,items:[]},DL:{gold:0,silver:0,bronze:0,items:[]}},awards:[],recordsBroken:[],pbLog:[],retired:false },
@@ -639,10 +684,10 @@ function startCareer() {
 function switchTab(tab) {
   currentTab = tab;
   document.getElementById("bottom-nav").classList.remove("hidden");
-  document.getElementById("btn-retire-top").classList.remove("hidden");
+  document.getElementById("btn-retire-top").classList.toggle("hidden", Boolean(state && state.player && state.player.retired));
   document.getElementById("header-year").textContent = state.world.year;
   document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-tab") === tab));
-  if (liveComp) { renderLiveCompetition(); return; }
+  if (liveComp && !(state.player && state.player.retired)) { renderLiveCompetition(); return; }
   if (tab === "season") renderSeasonTab();
   else if (tab === "athlete") renderAthleteTab();
   else if (tab === "wiki") renderWikiTab();
@@ -664,6 +709,7 @@ function openAthleteProfile(name) {
   const html = active
     ? `<h3 style="margin-top:0;">${flagHtml(c.iso)} ${active.name}</h3><div class="muted">${c.name} • ${active.age} god. • Osobni rekord: <strong>${fmt(active.pb)}</strong></div><div class="row" style="margin:10px 0;text-align:center;"><div class="medal-box"><div class="muted">Odraz</div><strong>${active.jump}</strong></div><div class="medal-box"><div class="muted">Brzina</div><strong>${active.speed}</strong></div><div class="medal-box"><div class="muted">Tehnika</div><strong>${active.tech}</strong></div></div><div style="font-size:.86rem;">Medalje na OI: <strong>${active.medalsOG||0}</strong> • Medalje na SP: <strong>${active.medalsWC||0}</strong></div>`
     : `<h3 style="margin-top:0;">${flagHtml(c.iso)} ${name}</h3><div class="muted">${c.name} • Povijesna atletičarka</div>${ath?`<p style="font-size:.9rem;">Najbolji skok u karijeri: <strong>${ath.mark.toFixed(2)} m</strong> (${ath.year}.)</p>`:""}${hof?`<p style="font-size:.86rem;">${hof.note}</p>`:""}`;
+  modalLocked = false;
   const modal = document.getElementById("modal-container"); modal.classList.remove("hidden");
   modal.innerHTML = `<div class="modal-box">${html}<button class="btn-primary" style="margin-top:12px;" onclick="closeModal()">Zatvori</button></div>`;
 }
@@ -693,7 +739,9 @@ function renderSeasonTab() {
   const p = state.player, c = getCountry(p.code), fr = Math.max(0, 100 - p.fatigue).toFixed(1), tot = state.calendar.length;
   const nextEv = state.calendar.find(e => !e.completed && !e.skipped), rank = getPlayerWorldRank(), bestSB = Math.max(p.seasonBest, p.seasonBestIndoor);
   let nextHtml = "";
-  if (!nextEv) nextHtml = `<div class="card" style="border-color:var(--success);"><div class="card-title"><span>🏁 Sezona ${state.world.year}. je završena!</span></div><button class="btn-success" style="width:100%;" onclick="endSeasonProcess()">➡️ Završi sezonu ${state.world.year}. i raspodijeli bodove</button></div>`;
+  if (p.retired) {
+    nextHtml = `<div class="card" style="border-color:var(--warning);"><div class="card-title"><span>🏁 Karijera je završena (mirovina)</span></div><p class="muted" style="margin:0 0 10px 0;">Daljnji nastupi i odmor su onemogućeni. Možeš pregledati statistiku ili započeti novu karijeru.</p><div class="row"><button class="btn-secondary" onclick="openCareerSummaryModal()">📋 Pregled karijere</button><button class="btn-primary" onclick="renderCreationScreen()">✨ Nova karijera</button></div></div>`;
+  } else if (!nextEv) nextHtml = `<div class="card" style="border-color:var(--success);"><div class="card-title"><span>🏁 Sezona ${state.world.year}. je završena!</span></div><button class="btn-success" style="width:100%;" onclick="endSeasonProcess()">➡️ Završi sezonu ${state.world.year}. i raspodijeli bodove</button></div>`;
   else {
     const q = !nextEv.hasQual || bestSB >= nextEv.norm || rank <= 28;
     nextHtml = `<div class="card" style="border-color:var(--accent);"><div class="card-title"><span>Natjecanje ${nextEv.indexNum}/${tot}</span>${getEventBadge(nextEv.type)}</div><h3 style="margin:4px 0;">${flagHtml(nextEv.iso)} ${nextEv.name}</h3><div class="muted" style="margin-bottom:8px;">Uvjeti: <strong>${nextEv.env==="indoor"?"Dvorana":"Otvoreno"}</strong> • CR: <strong>${nextEv.cr.toFixed(2)} m</strong>${nextEv.hasQual?`<br>Norma: <strong>${nextEv.norm.toFixed(2)} m</strong> ili Top 28 (Tvoj rank: #${rank})`:""}</div>${!q?`<button class="btn-secondary" style="width:100%;" onclick="skipEvent('${nextEv.id}')">Nisi ispunila normu — Preskoči</button>`:`<div class="row">${!nextEv.hasQual?`<button class="btn-secondary" onclick="skipEvent('${nextEv.id}')">Odmor (+25%)</button>`:""}<button class="btn-primary" onclick="startCompetition('${nextEv.id}')">🏃‍♀️ Nastupi</button></div>`}</div>`;
@@ -706,9 +754,10 @@ function getEventBadge(t) {
   const m = { OG:`<span class="tag tag-gold">OI</span>`,WC:`<span class="tag tag-gold">SP</span>`,WIC:`<span class="tag tag-silver">SP DVOR.</span>`,CC:`<span class="tag tag-bronze">KONT. PRV.</span>`,CIC:`<span class="tag tag-bronze">EP DVOR.</span>`,DL_FINAL:`<span class="tag tag-accent">DL FINALE</span>`,DL:`<span class="tag tag-accent">DL</span>`,GOLD:`<span class="tag tag-gold">GOLD</span>`,SILVER:`<span class="tag tag-silver">SILVER</span>` };
   return m[t] || `<span class="tag tag-accent">${t}</span>`;
 }
-function skipEvent(evId) { const ev = state.calendar.find(e => e.id === evId); if (!ev) return; ev.skipped = true; state.player.fatigue = Math.max(0, state.player.fatigue - 25); saveGame(); renderSeasonTab(); }
+function skipEvent(evId) { if (state.player.retired) return; const ev = state.calendar.find(e => e.id === evId); if (!ev) return; ev.skipped = true; state.player.fatigue = Math.max(0, state.player.fatigue - 25); saveGame(); renderSeasonTab(); }
 
 function startCompetition(evId) {
+  if (state.player.retired) { renderSeasonTab(); return; }
   const ev = state.calendar.find(e => e.id === evId); if (!ev) return;
   let pool = state.world.roster;
   if (ev.contFilter) {
@@ -781,14 +830,19 @@ function setPlayerStartHeight(h) {
 function playerAttempt(approach) {
   const me = liveComp.athletes.find(a => a.isPlayer); if (!me || me.eliminated || liveComp.finishedStage) return;
   const h = liveComp.currentHeight; state.player.fatigue = Math.min(100, state.player.fatigue + 1.8); me.fatigue = state.player.fatigue;
+  const activeCount = liveComp.athletes.filter(a => !a.eliminated).length;
   if (Math.random() < calculateClearProbability(me, h, approach)) {
     me.attemptsOnCurrent.push("O"); me.best = h; me.missesAtBest = me.attemptsOnCurrent.filter(x => x==="X").length;
-    liveComp.logs.unshift(`✅ ${h.toFixed(2)} m — PRESKOČENO (${me.attemptsOnCurrent.join("")})! ${checkAndRecordMarks(h)}`);
+    const duelNote = (h >= 2.00 && activeCount <= 3) ? " Napeta završnica na visokoj letvici!" : "";
+    liveComp.logs.unshift(`✅ ${h.toFixed(2)} m — PRESKOČENO (${me.attemptsOnCurrent.join("")})!${duelNote} ${checkAndRecordMarks(h)}`);
     simulateAIAtCurrentHeight(); advanceBarHeight(false);
   } else {
     me.attemptsOnCurrent.push("X"); me.totalMisses++;
     if (me.attemptsOnCurrent.length >= 3) { me.eliminated = true; liveComp.logs.unshift(`❌ ${h.toFixed(2)} m — Treće rušenje (XXX). Završila si s ${fmt(me.best)}.`); simulateAIAtCurrentHeight(); finishCurrentStage(); }
-    else liveComp.logs.unshift(`❌ ${h.toFixed(2)} m — Letvica pada! Preostalo pokušaja: ${3-me.attemptsOnCurrent.length}.`);
+    else {
+      const clutchNote = (h >= 2.00 && me.attemptsOnCurrent.length === 2) ? " Odlučujući treći pokušaj na visokoj visini!" : "";
+      liveComp.logs.unshift(`❌ ${h.toFixed(2)} m — Letvica pada! Preostalo pokušaja: ${3-me.attemptsOnCurrent.length}.${clutchNote}`);
+    }
   }
   renderLiveCompetition();
 }
@@ -848,6 +902,9 @@ function advanceBarHeight(playerPassed = false) {
   const rem = liveComp.athletes.filter(a => !a.eliminated);
   if (rem.length === 0 || (liveComp.stage === "qual" && rem.length <= 12 && liveComp.currentHeight >= 1.88)) { finishCurrentStage(); return; }
   liveComp.currentHeight = getNextBarHeight(liveComp.currentHeight);
+  if (liveComp.currentHeight >= 2.00 && rem.length <= 3) {
+    liveComp.logs.unshift(`🔥 Visoka letvica ${liveComp.currentHeight.toFixed(2)} m — ostalo je samo ${rem.length} skakačica u borbi!`);
+  }
   liveComp.athletes.forEach(a => {
     if (!a.eliminated) {
       if (a.isPlayer && carriedMisses.length > 0) a.attemptsOnCurrent = [...carriedMisses];
@@ -935,6 +992,7 @@ function recordCompetitionOutcome(place, mark, missedInQual, finalStandings) {
 }
 
 function renderLiveCompetition() {
+  if (state && state.player && state.player.retired) { liveComp = null; renderSeasonTab(); return; }
   document.getElementById("bottom-nav").classList.add("hidden"); document.getElementById("btn-retire-top").classList.add("hidden");
   const me = liveComp.athletes.find(a => a.isPlayer), h = liveComp.currentHeight, evNum = `${liveComp.ev.indexNum}/${state.calendar.length}`, fr = Math.max(0, 100 - state.player.fatigue).toFixed(1);
   if (liveComp.choosingStart) {
@@ -955,10 +1013,12 @@ function renderLiveCompetition() {
   const pS=Math.round(calculateClearProbability(me,h,"safe")*100), pN=Math.round(calculateClearProbability(me,h,"normal")*100), pA=Math.round(calculateClearProbability(me,h,"aggressive")*100);
   const fBtns = [1.92,1.97,2.00].filter(t=>t>h).map(t=>`<button class="btn-secondary btn-sm" onclick="fastSimToHeight(${t})">⚡ Sim ${t.toFixed(2)}</button>`).join("");
   const liveRows = sortStandings(liveComp.athletes).slice(0,12).map((a,i) => `<tr class="${a.isPlayer?"highlight-me":""}"><td>${i+1}.</td><td>${flagHtml(a.code)} ${a.name} ${a.eliminated?"❌":""}</td><td><strong>${fmt(a.best)}</strong></td><td>${a.attemptsOnCurrent.join("")||"-"}</td></tr>`).join("");
-  document.getElementById("app-root").innerHTML = `<div class="comp-header"><div style="display:flex;justify-content:space-between;font-size:.8rem;"><span class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name}</span><span>Svježina: <strong>${fr}%</strong></span></div><div class="bar-height-display">${h.toFixed(2)} m</div><div style="text-align:center;font-size:.82rem;" class="muted">Najbolji skok danas: <strong>${fmt(me.best)}</strong></div><div class="attempts-dots">${dots}</div><div class="row" style="margin-top:8px;"><button class="btn-warning" onclick="playerAttempt('aggressive')">🔥 Rizik<br><span style="font-size:.7rem;">~${pA}%</span></button><button class="btn-primary" onclick="playerAttempt('normal')">🏃‍♀️ Standard<br><span style="font-size:.7rem;">~${pN}%</span></button><button class="btn-success" onclick="playerAttempt('safe')">🛡️ Sigurno<br><span style="font-size:.7rem;">~${pS}%</span></button></div><div class="row" style="margin-top:8px;"><button class="btn-secondary btn-sm" onclick="playerPassHeight()">⏭️ Preskoči (-)</button><button class="btn-secondary btn-sm" onclick="addOneCmBarHeight()">+1 cm</button>${fBtns}</div></div><div class="card"><div class="card-title"><span>🎙️ Prijenos uživo</span></div><div class="log-box">${liveComp.logs.slice(0,10).map(l=>`<div class="log-entry">${l}</div>`).join("")}</div></div><div class="card"><div class="card-title"><span>📋 Trenutni poredak</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Najbolje</th><th>Serija</th></tr></thead><tbody>${liveRows}</tbody></table></div></div>`;
+  const tensionBanner = h >= 2.00 ? `<div class="muted" style="text-align:center;color:var(--warning);font-weight:700;margin-bottom:4px;">⚡ Visoka letvica (${h.toFixed(2)} m)</div>` : "";
+  document.getElementById("app-root").innerHTML = `<div class="comp-header"><div style="display:flex;justify-content:space-between;font-size:.8rem;"><span class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name}</span><span>Svježina: <strong>${fr}%</strong></span></div>${tensionBanner}<div class="bar-height-display">${h.toFixed(2)} m</div><div style="text-align:center;font-size:.82rem;" class="muted">Najbolji skok danas: <strong>${fmt(me.best)}</strong></div><div class="attempts-dots">${dots}</div><div class="row" style="margin-top:8px;"><button class="btn-warning" onclick="playerAttempt('aggressive')">🔥 Rizik<br><span style="font-size:.7rem;">~${pA}%</span></button><button class="btn-primary" onclick="playerAttempt('normal')">🏃‍♀️ Standard<br><span style="font-size:.7rem;">~${pN}%</span></button><button class="btn-success" onclick="playerAttempt('safe')">🛡️ Sigurno<br><span style="font-size:.7rem;">~${pS}%</span></button></div><div class="row" style="margin-top:8px;"><button class="btn-secondary btn-sm" onclick="playerPassHeight()">⏭️ Preskoči (-)</button><button class="btn-secondary btn-sm" onclick="addOneCmBarHeight()">+1 cm</button>${fBtns}</div></div><div class="card"><div class="card-title"><span>🎙️ Prijenos uživo</span></div><div class="log-box">${liveComp.logs.slice(0,10).map(l=>`<div class="log-entry">${l}</div>`).join("")}</div></div><div class="card"><div class="card-title"><span>📋 Trenutni poredak</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Najbolje</th><th>Serija</th></tr></thead><tbody>${liveRows}</tbody></table></div></div>`;
 }
 
 function endSeasonProcess() {
+  if (state.player.retired) { renderSeasonTab(); return; }
   const p = state.player, w = state.world, year = w.year, bestSB = Math.max(p.seasonBest, p.seasonBestIndoor), rank = getPlayerWorldRank();
   p.seasonHistory.push({ year, age:p.age, sbOutdoor:p.seasonBest, sbIndoor:p.seasonBestIndoor, rank });
   const top = getWorldRankings()[0];
@@ -984,20 +1044,28 @@ function endSeasonProcess() {
     if (r.age<=r.peakAge && Math.random()<0.65) { r.jump=Math.min(93,r.jump+1); r.speed=Math.min(92,r.speed+(Math.random()<0.6?1:0)); r.tech=Math.min(93,r.tech+(Math.random()<0.6?1:0)); }
     else if (r.age>=32) { const d=r.age>=34?3:2; r.jump-=d; r.speed-=d; }
   });
-  w.roster = w.roster.filter(r => !(r.age>=37 || (r.age>=33 && Math.random()<0.38)));
+  const retiringAI = w.roster.filter(r => r.age>=37 || (r.age>=33 && Math.random()<0.38));
+  retiringAI.forEach(r => maybeInductRetiredAI(r, year));
+  w.roster = w.roster.filter(r => !retiringAI.includes(r));
   while (w.roster.length < TARGET_ROSTER_SIZE) w.roster.push(generateNewTalent(year + 1, null, w.roster));
   w.year++; state.calendar = generateSeasonCalendar(w.year, getCountry(p.code).cont); saveGame();
+  modalLocked = false;
   const modal = document.getElementById("modal-container"); modal.classList.remove("hidden");
   modal.innerHTML = `<div class="modal-box"><h3 style="margin-top:0;">📅 Sezona ${year}. završena</h3><p>Ušla si u <strong>${w.year}.</strong> godinu (dob: <strong>${p.age}</strong>).</p><p style="color:${pts>0?'var(--success)':'var(--text-muted)'};font-weight:700;">${pts>0?`🌟 +${pts} razvojnih bodova za atribute!`:`⏳ Bez novih razvojnih bodova u ovoj fazi karijere.`}</p><button class="btn-primary" onclick="closeModal(); switchTab('season')">Nastavi na sezonu ${w.year}.</button></div>`;
 }
-function closeModal() { document.getElementById("modal-container").classList.add("hidden"); }
+function closeModal(force = false) {
+  if (modalLocked && !force) return;
+  modalLocked = false;
+  document.getElementById("modal-container").classList.add("hidden");
+}
 
-function spendPoint(k) { if (state.player.skillPoints<=0 || state.player[k]>=99) return; state.player[k]++; state.player.skillPoints--; saveGame(); renderAthleteTab(); }
+function spendPoint(k) { if (state.player.retired || state.player.skillPoints<=0 || state.player[k]>=99) return; state.player[k]++; state.player.skillPoints--; saveGame(); renderAthleteTab(); }
 function renderAthleteTab() {
-  const p = state.player, c = getCountry(p.code), can = p.skillPoints > 0, lastY = state.world.year - 1;
+  const p = state.player, c = getCountry(p.code), can = !p.retired && p.skillPoints > 0, lastY = state.world.year - 1;
   const sRows = p.seasonHistory.map(s=>`<tr><td><strong>${s.year}.</strong></td><td>${s.age}</td><td><strong>${fmt(s.sbOutdoor)}</strong></td><td>${fmt(s.sbIndoor)}</td><td>#${s.rank}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Završi prvu sezonu za statistiku.</td></tr>`;
   const cRows = p.compHistory.filter(ch=>ch.year===lastY).map(ch=>`<tr><td style="white-space:normal;word-break:break-word;"><strong>${flagHtml(ch.iso)} ${ch.eventName}</strong>${ch.crBroken?` <span class="tag tag-rec">CR</span>`:""}</td><td>${ch.place}</td><td><strong>${fmt(ch.mark)}</strong></td></tr>`).join("") || `<tr><td colspan="3" class="muted">${p.seasonHistory.length===0?"Prva sezona je u tijeku.":"Nema nastupa u prošloj godini."}</td></tr>`;
-  document.getElementById("app-root").innerHTML = `<div class="card"><div class="card-title"><span>${flagHtml(c.iso)} ${p.name}</span><span class="tag tag-accent">${p.age} god.</span></div><div class="row" style="text-align:center;"><div class="medal-box"><div class="muted">PB Otvoreno</div><strong>${fmt(p.pbOutdoor)}</strong></div><div class="medal-box"><div class="muted">PB Dvorana</div><strong>${fmt(p.pbIndoor)}</strong></div><div class="medal-box"><div class="muted">NR (${c.code})</div><strong>${state.world.nationalRecords[p.code].mark.toFixed(2)} m</strong></div></div></div><div class="card"><div class="card-title"><span>Atributi i legenda</span>${can?`<span class="tag tag-rec">Bodovi: ${p.skillPoints}</span>`:`<span class="muted">0 bodova</span>`}</div><div class="attr-grid">${renderAttrBar("jump",p.jump,can)}${renderAttrBar("speed",p.speed,can)}${renderAttrBar("tech",p.tech,can)}${renderAttrBar("mental",p.mental,can)}${renderAttrBar("const",p.const,can)}</div></div><div class="card"><div class="card-title"><span>📈 Najbolji rezultati po sezonama (SB)</span></div><div class="table-wrap"><table><thead><tr><th>God.</th><th>Dob</th><th>Otvoreno</th><th>Dvorana</th><th>Rank</th></tr></thead><tbody>${sRows}</tbody></table></div></div><div class="card"><div class="card-title"><span>📋 Prošla sezona (${lastY}.) — ukupno: ${p.compHistory.length}</span></div><div class="table-wrap"><table><thead><tr><th>Natjecanje</th><th>Plasman</th><th>Visina</th></tr></thead><tbody>${cRows}</tbody></table></div></div>`;
+  const retiredNote = p.retired ? `<div class="card" style="border-color:var(--warning);"><div class="card-title"><span>🏁 Karijera je u mirovini</span><button class="btn-primary btn-sm" style="width:auto;" onclick="renderCreationScreen()">✨ Nova karijera</button></div><div class="muted">Pregled postignuća nakon završetka karijere.</div></div>` : "";
+  document.getElementById("app-root").innerHTML = `${retiredNote}<div class="card"><div class="card-title"><span>${flagHtml(c.iso)} ${p.name}</span><span class="tag tag-accent">${p.age} god.</span></div><div class="row" style="text-align:center;"><div class="medal-box"><div class="muted">PB Otvoreno</div><strong>${fmt(p.pbOutdoor)}</strong></div><div class="medal-box"><div class="muted">PB Dvorana</div><strong>${fmt(p.pbIndoor)}</strong></div><div class="medal-box"><div class="muted">NR (${c.code})</div><strong>${state.world.nationalRecords[p.code].mark.toFixed(2)} m</strong></div></div></div><div class="card"><div class="card-title"><span>Atributi i legenda</span>${p.retired?`<span class="muted">Završeno</span>`:(can?`<span class="tag tag-rec">Bodovi: ${p.skillPoints}</span>`:`<span class="muted">0 bodova</span>`)}</div><div class="attr-grid">${renderAttrBar("jump",p.jump,can)}${renderAttrBar("speed",p.speed,can)}${renderAttrBar("tech",p.tech,can)}${renderAttrBar("mental",p.mental,can)}${renderAttrBar("const",p.const,can)}</div></div><div class="card"><div class="card-title"><span>📈 Najbolji rezultati po sezonama (SB)</span></div><div class="table-wrap"><table><thead><tr><th>God.</th><th>Dob</th><th>Otvoreno</th><th>Dvorana</th><th>Rank</th></tr></thead><tbody>${sRows}</tbody></table></div></div><div class="card"><div class="card-title"><span>📋 Prošla sezona (${lastY}.) — ukupno: ${p.compHistory.length}</span></div><div class="table-wrap"><table><thead><tr><th>Natjecanje</th><th>Plasman</th><th>Visina</th></tr></thead><tbody>${cRows}</tbody></table></div></div>`;
 }
 
 function renderWikiTab() {
@@ -1076,17 +1144,46 @@ function renderHofTab() {
 }
 
 function openRetireModal() {
+  if (state && state.player && state.player.retired) {
+    openCareerSummaryModal();
+    return;
+  }
+  modalLocked = false;
   const m = document.getElementById("modal-container"); m.classList.remove("hidden");
   m.innerHTML = `<div class="modal-box"><h3 style="margin-top:0;">👋 Odlazak u mirovinu?</h3><p>Želiš li završiti karijeru za <strong>${state.player.name}</strong>?</p><div class="row"><button class="btn-secondary" onclick="closeModal()">Odustani</button><button class="btn-danger" onclick="confirmRetirement()">Potvrdi</button></div></div>`;
 }
 
-function openCareerSummaryModal(summaryData) {
+function buildCareerSummaryData() {
+  const p = state.player, w = state.world, pb = Math.max(p.pbOutdoor, p.pbIndoor);
+  const g = p.medals.OG.gold + p.medals.WC.gold + p.medals.WIC.gold + p.medals.CC.gold;
+  const s = p.medals.OG.silver + p.medals.WC.silver + p.medals.WIC.silver + p.medals.CC.silver;
+  const b = p.medals.OG.bronze + p.medals.WC.bronze + p.medals.WIC.bronze + p.medals.CC.bronze;
+  const diamonds = (p.compHistory || []).filter(ch => ch.type === "DL_FINAL" && ch.medal === 1).length;
+  const startYear = p.seasonHistory.length ? p.seasonHistory[0].year : w.year;
+  const yearsRange = startYear === w.year ? `${w.year}.` : `${startYear}–${w.year}.`;
+  return {
+    name: p.name, code: p.code, years: yearsRange, age: p.age,
+    pbOutdoor: p.pbOutdoor, pbIndoor: p.pbIndoor, pb,
+    gold: g, silver: s, bronze: b, diamonds,
+    compsCount: p.compHistory.length,
+    seasons: p.seasonHistory || [],
+    records: [...(p.recordsBroken || []), ...(p.awards || [])]
+  };
+}
+
+function openCareerSummaryModal(customData = null) {
+  const summaryData = customData || lastCareerSummary || buildCareerSummaryData();
+  lastCareerSummary = summaryData;
+  modalLocked = true;
   const m = document.getElementById("modal-container");
   m.classList.remove("hidden");
   const c = getCountry(summaryData.code);
   const recHtml = summaryData.records.length
     ? summaryData.records.map(r => `<div class="medal-line">🏅 ${r}</div>`).join("")
     : `<div class="muted">Nije zabilježen poseban rekord.</div>`;
+  const seasonHtml = summaryData.seasons.length
+    ? `<div style="margin-top:10px;"><strong style="font-size:.86rem;">Pregled po sezonama</strong><div class="table-wrap"><table><thead><tr><th>God.</th><th>Dob</th><th>SB</th><th>Rank</th></tr></thead><tbody>${summaryData.seasons.map(s => { const best = Math.max(s.sbOutdoor || 0, s.sbIndoor || 0); return `<tr><td>${s.year}.</td><td>${s.age}</td><td><strong>${fmt(best)}</strong></td><td>#${s.rank}</td></tr>`; }).join("")}</tbody></table></div></div>`
+    : "";
   m.innerHTML = `
     <div class="modal-box">
       <h3 style="margin-top:0;">🏁 Pregled završene karijere</h3>
@@ -1098,9 +1195,11 @@ function openCareerSummaryModal(summaryData) {
       </div>
       <div class="medal-line">🥇 Zlato: <strong>${summaryData.gold}</strong> • 🥈 Srebro: <strong>${summaryData.silver}</strong> • 🥉 Bronca: <strong>${summaryData.bronze}</strong></div>
       <div class="medal-line">📋 Ukupno nastupa: <strong>${summaryData.compsCount}</strong></div>
+      ${seasonHtml}
       <div style="margin-top:10px;"><strong style="font-size:.86rem;">Rekordi i priznanja</strong><div style="margin-top:6px;">${recHtml}</div></div>
       <div class="row" style="margin-top:14px;">
-        <button class="btn-primary" onclick="closeModal(); renderCreationScreen()">✨ Nova karijera</button>
+        <button class="btn-secondary" onclick="closeModal(true); switchTab('athlete')">📊 Pogledaj statistiku</button>
+        <button class="btn-primary" onclick="closeModal(true); renderCreationScreen()">✨ Nova karijera</button>
       </div>
     </div>`;
 }
@@ -1108,30 +1207,38 @@ function openCareerSummaryModal(summaryData) {
 function confirmRetirement() {
   const p = state.player, w = state.world, pb = Math.max(p.pbOutdoor, p.pbIndoor);
   const g = p.medals.OG.gold + p.medals.WC.gold + p.medals.WIC.gold + p.medals.CC.gold;
-  const s = p.medals.OG.silver + p.medals.WC.silver + p.medals.WIC.silver + p.medals.CC.silver;
-  const b = p.medals.OG.bronze + p.medals.WC.bronze + p.medals.WIC.bronze + p.medals.CC.bronze;
   const diamonds = (p.compHistory || []).filter(ch => ch.type === "DL_FINAL" && ch.medal === 1).length;
   const startYear = p.seasonHistory.length ? p.seasonHistory[0].year : w.year;
   const yearsRange = startYear === w.year ? `${w.year}.` : `${startYear}–${w.year}.`;
   p.retired = true;
+  liveComp = null;
   if (pb >= 1.98 || g >= 1 || diamonds >= 1) {
-    w.hallOfFame.unshift({ name:p.name, code:p.code, years:yearsRange, pb:pb||1.90, note:`Osvojila ${g} zlatnih medalja i ${diamonds} Dijamanata uz PB ${fmt(pb)}.` });
+    const highlights = [`PB ${fmt(pb)}`];
+    if (g > 0) highlights.push(`${g} ${g === 1 ? "zlato" : "zlata"}`);
+    if (diamonds > 0) highlights.push(`${diamonds} ${diamonds === 1 ? "Dijamant" : "Dijamanata"}`);
+    addOrUpdateHallOfFame({
+      name: p.name,
+      code: p.code,
+      years: yearsRange,
+      pb: pb || 1.90,
+      note: `Karijera završena uz ${highlights.join(", ")}.`
+    });
   }
-  const summaryData = {
-    name: p.name, code: p.code, years: yearsRange, age: p.age,
-    pbOutdoor: p.pbOutdoor, pbIndoor: p.pbIndoor,
-    gold: g, silver: s, bronze: b, diamonds,
-    compsCount: p.compHistory.length,
-    records: [...(p.recordsBroken || []), ...(p.awards || [])]
-  };
+  const summaryData = buildCareerSummaryData();
   draftChar = null;
   saveGame();
   openCareerSummaryModal(summaryData);
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  if (loadGame() && state && state.player && !state.player.retired) switchTab("season");
-  else renderCreationScreen();
+  if (loadGame() && state && state.player) {
+    if (state.player.retired) {
+      switchTab("season");
+      openCareerSummaryModal();
+    } else {
+      switchTab("season");
+    }
+  } else renderCreationScreen();
 });
 
 if ("serviceWorker" in navigator) {
