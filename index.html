@@ -29,11 +29,11 @@
     header { position: sticky; top: 0; z-index: 50; background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; }
     .brand span.badge { background: var(--accent); color: #fff; font-size: .72rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
     button { font-family: inherit; cursor: pointer; border: none; border-radius: 10px; font-weight: 600; transition: transform .08s, opacity .15s; }
     button:active { transform: scale(.97); }
     button:disabled { opacity: .45; cursor: not-allowed; }
-    .btn-icon { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; font-size: .85rem; }
+    .btn-icon { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); padding: 6px 9px; font-size: .8rem; }
     .btn-primary { background: var(--accent); color: #fff; padding: 11px 16px; font-size: .95rem; width: 100%; }
     .btn-secondary { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; font-size: .9rem; }
     .btn-success { background: var(--success); color: #fff; padding: 11px 14px; font-size: .95rem; }
@@ -104,6 +104,7 @@
   <div class="brand"><span>HIGH JUMP</span><span class="badge" id="header-year">2027</span></div>
   <div class="header-actions">
     <button class="btn-icon" onclick="toggleTheme()">☀️ / 🌙</button>
+    <button class="btn-icon" onclick="openReset2027Modal()">Reset 2027.</button>
     <button class="btn-icon hidden" id="btn-retire-top" onclick="openRetireModal()">Mirovina</button>
   </div>
 </header>
@@ -433,6 +434,21 @@ function loadGame() {
 function toggleTheme() {
   const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next); localStorage.setItem(THEME_KEY, next);
+}
+
+function resetGameTo2027() {
+  localStorage.removeItem(SAVE_KEY);
+  state = null;
+  liveComp = null;
+  draftChar = null;
+  closeModal();
+  renderCreationScreen();
+}
+
+function openReset2027Modal() {
+  const m = document.getElementById("modal-container");
+  m.classList.remove("hidden");
+  m.innerHTML = `<div class="modal-box"><h3 style="margin-top:0;">🔄 Reset svijeta na 2027.</h3><p>Želiš li obrisati spremljeni napredak i vratiti cijeli svijet na <strong>2027.</strong> godinu?</p><div class="row"><button class="btn-secondary" onclick="closeModal()">Odustani</button><button class="btn-danger" onclick="resetGameTo2027()">Resetiraj na 2027.</button></div></div>`;
 }
 
 function pickRandomSubset(arr, count) {
@@ -874,7 +890,6 @@ function formatMedalEntryLine(item, medalLabel, medalEmoji) {
 
 function renderCabinetTab() {
   const p = state.player;
-  const m = p.medals || {};
   const st = `<div class="sub-tabs"><button class="sub-tab ${cabinetSubTab==='medals'?'active':''}" onclick="cabinetSubTab='medals'; renderCabinetTab()">🏆 Vitrina s medaljama</button><button class="sub-tab ${cabinetSubTab==='all'?'active':''}" onclick="cabinetSubTab='all'; renderCabinetTab()">📜 Svi nastupi po prvenstvima</button></div>`;
   let body = "";
   if (cabinetSubTab === "medals") {
@@ -886,22 +901,13 @@ function renderCabinetTab() {
       { k:"DL", t:"💎 Finale Dijamantne lige", types:["DL_FINAL"] }
     ];
     body = cats.map(s => {
-      const d = m[s.k] || {};
-      const lines = [];
-      (d.items || []).forEach(it => {
-        const lbl = it.medalType || (it.place === 1 ? "zlato" : it.place === 2 ? "srebro" : "bronca");
-        const emo = lbl.toLowerCase().includes("zlat") ? "🥇" : lbl.toLowerCase().includes("srebr") ? "🥈" : "🥉";
-        lines.push(formatMedalEntryLine({ year:it.year, event:it.event, iso:it.iso, mark:it.mark }, lbl, emo));
-      });
-      if (lines.length === 0) {
-        (p.compHistory || [])
-          .filter(ch => s.types.includes(ch.type) && ch.medal >= 1 && ch.medal <= 3)
-          .forEach(ch => {
-            const lbl = ch.medal === 1 ? "zlato" : ch.medal === 2 ? "srebro" : "bronca";
-            const emo = ch.medal === 1 ? "🥇" : ch.medal === 2 ? "🥈" : "🥉";
-            lines.push(formatMedalEntryLine({ year:ch.year, event:ch.eventName, iso:ch.iso, mark:ch.mark }, lbl, emo));
-          });
-      }
+      const lines = (p.compHistory || [])
+        .filter(ch => s.types.includes(ch.type) && ch.medal >= 1 && ch.medal <= 3)
+        .map(ch => {
+          const lbl = ch.medal === 1 ? "zlato" : ch.medal === 2 ? "srebro" : "bronca";
+          const emo = ch.medal === 1 ? "🥇" : ch.medal === 2 ? "🥈" : "🥉";
+          return formatMedalEntryLine({ year:ch.year, event:ch.eventName, iso:ch.iso, mark:ch.mark }, lbl, emo);
+        });
       return `<div class="card"><div class="card-title"><span>${s.t}</span></div>${lines.length ? lines.join("") : `<div class="muted">Još nema osvojenih medalja.</div>`}</div>`;
     }).join("");
   } else {
