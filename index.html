@@ -269,7 +269,9 @@ const OUTDOOR_MEETINGS_POOL = [
 const DL_FINALS_POOL = [
   { name:"Finale Dijamantne lige (Zürich)",iso:"ch",cr:2.06 },
   { name:"Finale Dijamantne lige (Bruxelles)",iso:"be",cr:2.05 },
-  { name:"Finale Dijamantne lige (Eugene)",iso:"us",cr:2.04 }
+  { name:"Finale Dijamantne lige (Eugene)",iso:"us",cr:2.04 },
+  { name:"Finale Dijamantne lige (Rim)",iso:"it",cr:2.04 },
+  { name:"Finale Dijamantne lige (Stockholm)",iso:"se",cr:2.04 }
 ];
 
 const KNOWN_HOSTS = {
@@ -419,7 +421,7 @@ const ARCHETYPES = [
   { id:"balanced",name:"Svestrani talent",jump:75,speed:75,tech:75,mental:74,const:74 }
 ];
 
-const SAVE_KEY = "high_jump_career_v8";
+const SAVE_KEY = "high_jump_career_v9";
 const THEME_KEY = "high_jump_theme";
 const TARGET_ROSTER_SIZE = 72;
 
@@ -465,7 +467,7 @@ function handleBackdropClick(event) {
 function pickRandomSubset(arr, count) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
-  return copy.slice(0, count);
+  return copy.slice(0, Math.min(count, copy.length));
 }
 
 function getMajorEventsForYear(year, contCode) {
@@ -497,17 +499,34 @@ function generateSeasonCalendar(year, contCode) {
   const majors = getMajorEventsForYear(year, contCode);
   const indoorMajor = majors.find(m => m.env === "indoor");
   const outdoorMajors = majors.filter(m => m.env === "outdoor");
-  const pickedIndoor = [...pickRandomSubset(INDOOR_MEETINGS_POOL.filter(m => m.type === "SILVER"), 1), ...pickRandomSubset(INDOOR_MEETINGS_POOL.filter(m => m.type === "GOLD"), indoorMajor ? 2 : 3)];
-  const cal = pickedIndoor.map((m, i) => ({ id:`in_${i}_${year}`, name:m.name, iso:m.iso, type:m.type, env:"indoor", cr:m.cr, norm:0, prestige:m.prestige, hasQual:false, contFilter:null }));
-  if (indoorMajor) cal.push(indoorMajor);
-  const dls = pickRandomSubset(OUTDOOR_MEETINGS_POOL.filter(m => m.type === "DL"), 4);
-  const golds = pickRandomSubset(OUTDOOR_MEETINGS_POOL.filter(m => m.type === "GOLD"), 2);
-  [dls[0], golds[0], dls[1], dls[2]].forEach((m, i) => cal.push({ id:`out_pre_${i}_${year}`, name:m.name, iso:m.iso, type:m.type, env:"outdoor", cr:m.cr, norm:0, prestige:m.prestige, hasQual:false, contFilter:null }));
-  outdoorMajors.forEach(m => cal.push(m));
-  [golds[1], dls[3]].forEach((m, i) => cal.push({ id:`out_post_${i}_${year}`, name:m.name, iso:m.iso, type:m.type, env:"outdoor", cr:m.cr, norm:0, prestige:m.prestige, hasQual:false, contFilter:null }));
-  const dlFinal = DL_FINALS_POOL[year % DL_FINALS_POOL.length];
-  cal.push({ id:`dl_final_${year}`, name:dlFinal.name, iso:dlFinal.iso, type:"DL_FINAL", env:"outdoor", cr:dlFinal.cr, norm:0, prestige:85, hasQual:false, contFilter:null });
+  const indoorCount = indoorMajor ? (2 + Math.floor(Math.random() * 2)) : (3 + Math.floor(Math.random() * 2));
+  const pickedIndoor = pickRandomSubset(INDOOR_MEETINGS_POOL, indoorCount);
+  const indoorItems = pickedIndoor.map((m, i) => ({ id:`in_${i}_${year}_${Math.floor(Math.random()*1000)}`, name:m.name, iso:m.iso, type:m.type, env:"indoor", cr:m.cr, norm:0, prestige:m.prestige, hasQual:false, contFilter:null }));
+  if (indoorMajor) indoorItems.splice(Math.min(indoorItems.length, 2 + Math.floor(Math.random() * 2)), 0, indoorMajor);
+
+  const dlCount = 3 + Math.floor(Math.random() * 2);
+  const goldCount = 1 + Math.floor(Math.random() * 2);
+  const pickedOutdoor = [...pickRandomSubset(OUTDOOR_MEETINGS_POOL.filter(m => m.type === "DL"), dlCount), ...pickRandomSubset(OUTDOOR_MEETINGS_POOL.filter(m => m.type === "GOLD"), goldCount)];
+  const shuffledOutdoor = pickRandomSubset(pickedOutdoor, pickedOutdoor.length).map((m, i) => ({ id:`out_${i}_${year}_${Math.floor(Math.random()*1000)}`, name:m.name, iso:m.iso, type:m.type, env:"outdoor", cr:m.cr, norm:0, prestige:m.prestige, hasQual:false, contFilter:null }));
+  outdoorMajors.forEach(maj => {
+    const pos = Math.max(1, Math.min(shuffledOutdoor.length, 1 + Math.floor(Math.random() * shuffledOutdoor.length)));
+    shuffledOutdoor.splice(pos, 0, maj);
+  });
+
+  const dlFinal = DL_FINALS_POOL[Math.floor(Math.random() * DL_FINALS_POOL.length)];
+  const cal = [
+    ...indoorItems,
+    ...shuffledOutdoor,
+    { id:`dl_final_${year}_${Math.floor(Math.random()*1000)}`, name:dlFinal.name, iso:dlFinal.iso, type:"DL_FINAL", env:"outdoor", cr:dlFinal.cr, norm:0, prestige:85, hasQual:false, requiresDLFinal:true, contFilter:null }
+  ];
   return cal.map((ev, idx) => ({ ...ev, indexNum:idx+1, completed:false, skipped:false, userResult:null }));
+}
+
+function canQualifyForDLFinal() {
+  const p = state.player;
+  const bestSB = Math.max(p.seasonBest || 0, p.seasonBestIndoor || 0);
+  const rank = getPlayerWorldRank();
+  return bestSB >= 1.96 || rank <= 12 || (p.seasonPoints || 0) >= 340;
 }
 
 function isNameTaken(fullName, existingRoster = null) {
@@ -742,7 +761,9 @@ function renderSeasonTab() {
   if (p.retired) {
     nextHtml = `<div class="card" style="border-color:var(--warning);"><div class="card-title"><span>🏁 Karijera je završena (mirovina)</span></div><p class="muted" style="margin:0 0 10px 0;">Daljnji nastupi i odmor su onemogućeni. Možeš pregledati statistiku ili započeti novu karijeru.</p><div class="row"><button class="btn-secondary" onclick="openCareerSummaryModal()">📋 Pregled karijere</button><button class="btn-primary" onclick="renderCreationScreen()">✨ Nova karijera</button></div></div>`;
   } else if (!nextEv) nextHtml = `<div class="card" style="border-color:var(--success);"><div class="card-title"><span>🏁 Sezona ${state.world.year}. je završena!</span></div><button class="btn-success" style="width:100%;" onclick="endSeasonProcess()">➡️ Završi sezonu ${state.world.year}. i raspodijeli bodove</button></div>`;
-  else {
+  else if (nextEv.requiresDLFinal && !canQualifyForDLFinal()) {
+    nextHtml = `<div class="card" style="border-color:var(--border);"><div class="card-title"><span>Natjecanje ${nextEv.indexNum}/${tot}</span>${getEventBadge(nextEv.type)}</div><h3 style="margin:4px 0;">${flagHtml(nextEv.iso)} ${nextEv.name}</h3><div class="muted" style="margin-bottom:8px;">U finale Dijamantne lige ulaze samo najbolje (SB ≥ 1.96 m, Top 12 ili dovoljno bodova u sezoni). Nisi izborila završnicu ove godine.</div><button class="btn-secondary" style="width:100%;" onclick="skipEvent('${nextEv.id}')">Nastavi dalje (nije ostvaren plasman u finale DL)</button></div>`;
+  } else {
     const q = !nextEv.hasQual || bestSB >= nextEv.norm || rank <= 28;
     nextHtml = `<div class="card" style="border-color:var(--accent);"><div class="card-title"><span>Natjecanje ${nextEv.indexNum}/${tot}</span>${getEventBadge(nextEv.type)}</div><h3 style="margin:4px 0;">${flagHtml(nextEv.iso)} ${nextEv.name}</h3><div class="muted" style="margin-bottom:8px;">Uvjeti: <strong>${nextEv.env==="indoor"?"Dvorana":"Otvoreno"}</strong> • CR: <strong>${nextEv.cr.toFixed(2)} m</strong>${nextEv.hasQual?`<br>Norma: <strong>${nextEv.norm.toFixed(2)} m</strong> ili Top 28 (Tvoj rank: #${rank})`:""}</div>${!q?`<button class="btn-secondary" style="width:100%;" onclick="skipEvent('${nextEv.id}')">Nisi ispunila normu — Preskoči</button>`:`<div class="row">${!nextEv.hasQual?`<button class="btn-secondary" onclick="skipEvent('${nextEv.id}')">Odmor (+25%)</button>`:""}<button class="btn-primary" onclick="startCompetition('${nextEv.id}')">🏃‍♀️ Nastupi</button></div>`}</div>`;
   }
@@ -759,17 +780,26 @@ function skipEvent(evId) { if (state.player.retired) return; const ev = state.ca
 function startCompetition(evId) {
   if (state.player.retired) { renderSeasonTab(); return; }
   const ev = state.calendar.find(e => e.id === evId); if (!ev) return;
+  if (ev.requiresDLFinal && !canQualifyForDLFinal()) { renderSeasonTab(); return; }
   let pool = state.world.roster;
   if (ev.contFilter) {
     pool = state.world.roster.filter(r => getCountry(r.code).cont === ev.contFilter);
     while (pool.length < 15) pool.push(generateNewTalent(state.world.year, ev.contFilter, pool));
   }
-  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, ev.hasQual ? Math.min(23, pool.length) : Math.min(11, pool.length));
+  const isDLFinal = ev.type === "DL_FINAL";
+  const isDL = ev.type === "DL";
+  const rankedPool = (isDLFinal || isDL)
+    ? [...pool].sort((a,b) => (((b.jump+b.speed+b.tech+b.mental+b.const)/5 + b.pb*25) - ((a.jump+a.speed+a.tech+a.mental+a.const)/5 + a.pb*25)))
+    : [...pool].sort(() => Math.random() - 0.5);
+  const elitePool = isDLFinal ? rankedPool.slice(0, 12) : (isDL ? rankedPool.slice(0, 16) : rankedPool);
+  const oppCount = isDLFinal ? 7 : (ev.hasQual ? Math.min(23, elitePool.length) : Math.min(10, elitePool.length));
+  const shuffled = pickRandomSubset(elitePool, oppCount);
   const athletes = [
     { name:state.player.name,code:state.player.code,isPlayer:true,jump:state.player.jump,speed:state.player.speed,tech:state.player.tech,mental:state.player.mental,const:state.player.const,fatigue:state.player.fatigue,best:0,totalMisses:0,missesAtBest:0,eliminated:false,active:false,startHeight:null,attemptsOnCurrent:[],history:{} },
-    ...shuffled.map(r => { const fs = Math.floor(Math.random()*5)-2; return { name:r.name,code:r.code,isPlayer:false,jump:r.jump+fs,speed:r.speed+fs,tech:r.tech,mental:r.mental,const:r.const,fatigue:Math.floor(Math.random()*15),best:0,totalMisses:0,missesAtBest:0,eliminated:false,active:false,startHeight:r.pb>=2.00?1.86:1.82,attemptsOnCurrent:[],history:{} }; })
+    ...shuffled.map(r => { const fs = Math.floor(Math.random()*5)-2; return { name:r.name,code:r.code,isPlayer:false,jump:r.jump+fs,speed:r.speed+fs,tech:r.tech,mental:r.mental,const:r.const,fatigue:Math.floor(Math.random()*15),best:0,totalMisses:0,missesAtBest:0,eliminated:false,active:false,startHeight:r.pb>=2.00?1.88:1.84,attemptsOnCurrent:[],history:{} }; })
   ];
-  liveComp = { ev, stage:ev.hasQual?"qual":"final", currentHeight:ev.hasQual?1.80:1.84, logs:[`Dobrodošli na ${ev.name} (${ev.hasQual?"Kvalifikacije":"Finale"})!`], athletes, choosingStart:true, finishedStage:false, crBrokenByPlayer:false };
+  const initH = isDLFinal ? 1.88 : (ev.hasQual ? 1.80 : 1.84);
+  liveComp = { ev, stage:ev.hasQual?"qual":"final", currentHeight:initH, logs:[`Dobrodošli na ${ev.name} (${ev.hasQual?"Kvalifikacije":"Finale"})!`], athletes, choosingStart:true, finishedStage:false, crBrokenByPlayer:false };
   renderLiveCompetition();
 }
 
@@ -996,7 +1026,7 @@ function renderLiveCompetition() {
   document.getElementById("bottom-nav").classList.add("hidden"); document.getElementById("btn-retire-top").classList.add("hidden");
   const me = liveComp.athletes.find(a => a.isPlayer), h = liveComp.currentHeight, evNum = `${liveComp.ev.indexNum}/${state.calendar.length}`, fr = Math.max(0, 100 - state.player.fatigue).toFixed(1);
   if (liveComp.choosingStart) {
-    const hs = liveComp.stage==="qual"?[1.80,1.84,1.88,1.92]:[1.84,1.88,1.92,1.94];
+    const hs = liveComp.stage==="qual"?[1.80,1.84,1.88,1.92]:(liveComp.ev.type==="DL_FINAL"?[1.88,1.92,1.94,1.97]:[1.84,1.88,1.92,1.94]);
     document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name} • ${liveComp.stage==="qual"?"KVALIFIKACIJE":"FINALE"}</div><h3 style="margin:6px 0;">Odaberi početnu visinu</h3><div class="row" style="margin-top:10px;">${hs.map(v=>`<button class="btn-secondary" onclick="setPlayerStartHeight(${v})">${v.toFixed(2)} m</button>`).join("")}</div></div>`;
     return;
   }
