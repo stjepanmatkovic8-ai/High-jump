@@ -616,7 +616,7 @@ const ARCHETYPES = [
 
 const SAVE_KEY = "high_jump_career_v12";
 const THEME_KEY = "high_jump_theme";
-const TARGET_ROSTER_SIZE = 72;
+const TARGET_ROSTER_SIZE = 120;
 
 let state = null, currentTab = "season", cabinetSubTab = "medals", hofSubTab = "heights", hofMedalCat = "OG", hofAreaCat = "AFR", liveComp = null, draftChar = null, lastCareerSummary = null, modalLocked = false;
 
@@ -626,7 +626,16 @@ function saveGame() { if (state) localStorage.setItem(SAVE_KEY, JSON.stringify(s
 function loadGame() {
   const t = localStorage.getItem(THEME_KEY); if (t) document.documentElement.setAttribute("data-theme", t);
   const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
-  try { state = JSON.parse(raw); return true; } catch (e) { return false; }
+  try {
+    state = JSON.parse(raw);
+    if (state && state.world && Array.isArray(state.world.roster)) {
+      while (state.world.roster.length < TARGET_ROSTER_SIZE) {
+        state.world.roster.push(generateNewTalent(state.world.year || 2027, null, state.world.roster));
+      }
+      saveGame();
+    }
+    return true;
+  } catch (e) { return false; }
 }
 function toggleTheme() {
   const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -1002,7 +1011,7 @@ function getWorldRankings() {
   const heightPts = activeMark > 0 ? Math.max(0, (activeMark - 1.94) * 1400) : -180;
   const majorGoldBonus = (p.medals.OG.gold * 120) + (p.medals.WC.gold * 95) + (p.medals.WIC.gold * 75) + (p.medals.CC.gold * 65);
   const majorSilverBronzeBonus = ((p.medals.OG.silver + p.medals.WC.silver) * 45) + ((p.medals.OG.bronze + p.medals.WC.bronze) * 25);
-  const pPts = (pPB === 0 && p.seasonPoints === 0) ? 0 : Math.round(780 + (pRt - 80) * 4 + heightPts + majorGoldBonus + majorSilverBronzeBonus + p.seasonPoints * 0.14);
+  const pPts = (pPB === 0 && p.seasonPoints === 0) ? 0 : Math.round(790 + (pRt - 78) * 5 + heightPts + majorGoldBonus + majorSilverBronzeBonus + p.seasonPoints * 0.22);
   arr.push({ name:p.name, code:p.code, pb:pPB, pts:pPts, isPlayer:true });
   return arr.sort((a,b) => b.pts - a.pts || b.pb - a.pb);
 }
