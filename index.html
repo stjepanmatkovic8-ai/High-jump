@@ -1395,12 +1395,17 @@ function renderAthleteTab() {
 }
 
 function renderWikiTab() {
-  const p = state.player, c = getCountry(p.code), overallPB = Math.max(p.pbOutdoor, p.pbIndoor);
+  const p = state.player, w = state.world, c = getCountry(p.code), overallPB = Math.max(p.pbOutdoor, p.pbIndoor);
   const g = p.medals.OG.gold+p.medals.WC.gold+p.medals.WIC.gold+p.medals.CC.gold;
   const tot = ["OG","WC","WIC","CC"].reduce((a,k)=>a+p.medals[k].gold+p.medals[k].silver+p.medals[k].bronze,0);
   const bd = `${p.birthDay||1}. ${MONTHS_HR[p.birthMonth||0]} ${p.birthYear}.`;
+  const curNR = w.nationalRecords && w.nationalRecords[p.code];
+  const nrText = curNR ? ` Aktualni rekord države (${c.name}): ${curNR.mark.toFixed(2)} m (${curNR.holder}, ${curNR.year}.).` : "";
+  const recText = (p.brokenRecordsList && p.brokenRecordsList.length)
+    ? ` Zabilježeni rekordi igračice: ${p.brokenRecordsList.map(r => `${r.label} ${r.mark.toFixed(2)} m (${r.year}.)`).join("; ")}.`
+    : "";
   const mRows = p.compHistory.filter(ch=>["OG","WC","WIC","CC","CIC","NC","DL_FINAL"].includes(ch.type)).map(m=>`<tr><td>${m.year}.</td><td style="white-space:normal;word-break:break-word;">${flagHtml(m.iso)} ${m.eventName}${m.crBroken?` <span class="tag tag-rec">CR</span>`:""}</td><td><strong>${m.place}</strong></td><td>${fmt(m.mark)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Još nema nastupa na velikim natjecanjima.</td></tr>`;
-  document.getElementById("app-root").innerHTML = `<div class="wiki-article"><h1 class="wiki-title">${p.name}</h1><div class="wiki-sub">Izvor: Wikipedija • Ažurirano: ${state.world.year}.</div><div class="wiki-infobox"><div class="wiki-infobox-header">${p.name}</div><table><tr><th>Država</th><td>${flagHtml(c.iso)} ${c.name}</td></tr><tr><th>Rođenje</th><td>${bd} (dob: ${p.age})</td></tr><tr><th>PB (otvoreno / dvorana)</th><td><strong>${fmt(p.pbOutdoor)}</strong> / <strong>${fmt(p.pbIndoor)}</strong></td></tr><tr><th>Medalje (velika prv.)</th><td><strong>${tot}</strong> (${g} zlatnih)</td></tr><tr><th>Ukupno nastupa</th><td>${p.compHistory.length}</td></tr></table></div><p style="font-size:.9rem;"><strong>${p.name}</strong> (rođena ${bd}) atletičarka je iz zemlje <strong>${c.name}</strong> u disciplini <strong>skok u vis</strong>. Njezin najbolji skok u karijeri iznosi <strong>${fmt(overallPB)}</strong>${p.recordsBroken.length?`, a drži sljedeće rekorde: ${p.recordsBroken.join("; ")}.`:"."}</p><h2 class="wiki-h2">Nastupi na velikim i nacionalnim natjecanjima</h2><div class="table-wrap"><table><thead><tr><th>God.</th><th>Natjecanje</th><th>Plasman</th><th>Rezultat</th></tr></thead><tbody>${mRows}</tbody></table></div></div>`;
+  document.getElementById("app-root").innerHTML = `<div class="wiki-article"><h1 class="wiki-title">${p.name}</h1><div class="wiki-sub">Izvor: Wikipedija • Ažurirano: ${state.world.year}.</div><div class="wiki-infobox"><div class="wiki-infobox-header">${p.name}</div><table><tr><th>Država</th><td>${flagHtml(c.iso)} ${c.name}</td></tr><tr><th>Rođenje</th><td>${bd} (dob: ${p.age})</td></tr><tr><th>PB (otvoreno / dvorana)</th><td><strong>${fmt(p.pbOutdoor)}</strong> / <strong>${fmt(p.pbIndoor)}</strong></td></tr><tr><th>Medalje (velika prv.)</th><td><strong>${tot}</strong> (${g} zlatnih)</td></tr><tr><th>Ukupno nastupa</th><td>${p.compHistory.length}</td></tr></table></div><p style="font-size:.9rem;"><strong>${p.name}</strong> (rođena ${bd}) atletičarka je iz zemlje <strong>${c.name}</strong> u disciplini <strong>skok u vis</strong>. Njezin najbolji skok u karijeri iznosi <strong>${fmt(overallPB)}</strong>.${nrText}${recText}</p><h2 class="wiki-h2">Nastupi na velikim i nacionalnim natjecanjima</h2><div class="table-wrap"><table><thead><tr><th>God.</th><th>Natjecanje</th><th>Plasman</th><th>Rezultat</th></tr></thead><tbody>${mRows}</tbody></table></div></div>`;
 }
 
 function formatMedalEntryLine(item, medalLabel, medalEmoji) {
@@ -1418,9 +1423,14 @@ function renderRecordsCardsHtml(p) {
     { cat:"Svjetski rekord (WR)", title:"🌍 Svjetski rekord" }
   ];
   const items = Array.isArray(p.brokenRecordsList) ? p.brokenRecordsList : [];
+  const curNR = state && state.world && state.world.nationalRecords ? state.world.nationalRecords[p.code] : null;
+  const worldNrLine = curNR
+    ? `<div class="muted" style="margin-bottom:6px;">Službeni NR (${p.code}): <strong>${curNR.mark.toFixed(2)} m</strong> — ${curNR.holder} (${curNR.year}.)</div>`
+    : "";
   return recGroups.map(grp => {
     const matching = items.filter(it => it.category === grp.cat);
-    return `<div class="card"><div class="card-title"><span>${grp.title}</span></div>${matching.length ? matching.map(it => `<div class="medal-line">${flagHtml(it.iso)} <strong>${it.label}</strong> — <strong>${fmt(it.mark)}</strong> (${it.year}.) <span class="muted">• ${it.eventName}</span></div>`).join("") : `<div class="muted">Još nije ostvaren rekord ove kategorije.</div>`}</div>`;
+    const extraLine = grp.cat === "Nacionalni rekord" ? worldNrLine : "";
+    return `<div class="card"><div class="card-title"><span>${grp.title}</span></div>${extraLine}${matching.length ? matching.map(it => `<div class="medal-line">${flagHtml(it.iso)} <strong>${it.label}</strong> — <strong>${fmt(it.mark)}</strong> (${it.year}.) <span class="muted">• ${it.eventName}</span></div>`).join("") : `<div class="muted">Još nije ostvaren rekord ove kategorije.</div>`}</div>`;
   }).join("");
 }
 
