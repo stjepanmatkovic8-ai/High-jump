@@ -1047,7 +1047,7 @@ function setPlayerStartHeight(h) {
     renderLiveCompetition();
     return;
   }
-  
+
   while (+liveComp.currentHeight.toFixed(2) < targetH && !liveComp.finishedStage) {
     simulateAIAtCurrentHeight();
     recordHeightHistory();
@@ -1070,8 +1070,6 @@ function setPlayerStartHeight(h) {
     liveComp.logs.unshift(`Početna visina ${targetH.toFixed(2)} m je na redu.`);
   }
   renderLiveCompetition();
-}
-
 }
 function playerAttempt(approach) {
   const me = liveComp.athletes.find(a => a.isPlayer); if (!me || me.eliminated || liveComp.finishedStage) return;
