@@ -1082,7 +1082,7 @@ function playerAttempt(approach) {
     simulateAIAtCurrentHeight(); advanceBarHeight(false);
   } else {
     me.attemptsOnCurrent.push("X"); me.totalMisses++;
-    if (me.attemptsOnCurrent.length >= 3) { me.eliminated = true; liveComp.logs.unshift(`❌ ${h.toFixed(2)} m — Treće rušenje (XXX). Završila si s ${fmt(me.best)}.`); simulateAIAtCurrentHeight(); finishCurrentStage(); }
+    if (me.attemptsOnCurrent.length >= 3) { me.eliminated = true; liveComp.logs.unshift(`❌ ${h.toFixed(2)} m — Treće rušenje (XXX). Završila si s ${fmt(me.best)}.`); simulateAIAtCurrentHeight(); advanceBarHeight(false); }
     else {
       const clutchNote = (h >= 2.00 && me.attemptsOnCurrent.length === 2) ? " Odlučujući treći pokušaj na visokoj visini!" : "";
       liveComp.logs.unshift(`❌ ${h.toFixed(2)} m — Letvica pada! Preostalo pokušaja: ${3-me.attemptsOnCurrent.length}.${clutchNote}`);
@@ -1107,7 +1107,7 @@ function fastSimToHeight(targetH) {
         else { me.attemptsOnCurrent.push("X"); me.totalMisses++; if (me.attemptsOnCurrent.length >= 3) { me.eliminated = true; liveComp.logs.unshift(`⚡ [Sim] Ispala na ${h.toFixed(2)} m (XXX).`); } }
       }
     }
-    simulateAIAtCurrentHeight(); if (me.eliminated) { finishCurrentStage(); break; } advanceBarHeight(false);
+    simulateAIAtCurrentHeight(); if (me.eliminated) { advanceBarHeight(false); break; } advanceBarHeight(false);
   }
   renderLiveCompetition();
 }
