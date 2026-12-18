@@ -1434,18 +1434,23 @@ function renderRecordsCardsHtml(p) {
   const items = Array.isArray(p.brokenRecordsList) ? p.brokenRecordsList : [];
   const curNR = state && state.world && state.world.nationalRecords ? state.world.nationalRecords[p.code] : null;
   const worldNrLine = curNR
-    ? `<div class="muted" style="margin-bottom:6px;">Službeni NR (${p.code}): <strong>${curNR.mark.toFixed(2)} m</strong> — ${curNR.holder} (${curNR.year}.)</div>`
+    ? `<div class="muted" style="margin-bottom:6px;">${flagHtml(p.code)} Službeni NR (${p.code}): <strong>${curNR.mark.toFixed(2)} m</strong> — ${curNR.holder} (${curNR.year}.)</div>`
     : "";
   return recGroups.map(grp => {
     const matching = items.filter(it => it.category === grp.cat);
     const extraLine = grp.cat === "Nacionalni rekord" ? worldNrLine : "";
-    return `<div class="card"><div class="card-title"><span>${grp.title}</span></div>${extraLine}${matching.length ? matching.map(it => `<div class="medal-line">${flagHtml(it.iso)} <strong>${it.label}</strong> — <strong>${fmt(it.mark)}</strong> (${it.year}.) <span class="muted">• ${it.eventName}</span></div>`).join("") : `<div class="muted">Još nije ostvaren rekord ove kategorije.</div>`}</div>`;
+    return `<div class="card"><div class="card-title"><span>${grp.title}</span></div>${extraLine}${matching.length ? matching.map(it => {
+      const superseded = grp.cat === "Nacionalni rekord" && curNR && curNR.mark > it.mark;
+      const badge = superseded ? ` <span class="tag" style="background:rgba(245,158,11,.18);color:var(--warning);border:1px solid var(--warning);">Nadmašen</span>` : "";
+      return `<div class="medal-line">${flagHtml(it.iso || p.code)} <strong>${it.label}</strong> — <strong>${fmt(it.mark)}</strong> (${it.year}.)${badge} <span class="muted">• ${it.eventName}</span></div>`;
+    }).join("") : `<div class="muted">Još nije ostvaren rekord ove kategorije.</div>`}</div>`;
   }).join("");
 }
 
 function renderCabinetTab() {
   const p = state.player;
-  const st = `<div class="sub-tabs"><button class="sub-tab ${cabinetSubTab==='medals'?'active':''}" onclick="cabinetSubTab='medals'; renderCabinetTab()">🏆 Medalje</button><button class="sub-tab ${cabinetSubTab==='all'?'active':''}" onclick="cabinetSubTab='all'; renderCabinetTab()">📜 Nastupi</button><button class="sub-tab ${cabinetSubTab==='records'?'active':''}" onclick="cabinetSubTab='records'; renderCabinetTab()">🏅 Rekordi</button></div>`;
+  if (cabinetSubTab === "records") cabinetSubTab = "medals";
+  const st = `<div class="sub-tabs"><button class="sub-tab ${cabinetSubTab==='medals'?'active':''}" onclick="cabinetSubTab='medals'; renderCabinetTab()">🏆 Medalje/rekordi</button><button class="sub-tab ${cabinetSubTab==='all'?'active':''}" onclick="cabinetSubTab='all'; renderCabinetTab()">📜 Nastupi</button></div>`;
   let body = "";
   if (cabinetSubTab === "medals") {
     const cats = [
@@ -1466,15 +1471,13 @@ function renderCabinetTab() {
       return `<div class="card"><div class="card-title"><span>${s.t}</span></div>${lines.length ? lines.join("") : `<div class="muted">Još nema osvojenih medalja.</div>`}</div>`;
     }).join("");
     body = medalCards + `<div class="card" style="margin-top:16px;"><div class="card-title"><span>🏅 Ostvareni rekordi</span></div></div>` + renderRecordsCardsHtml(p);
-  } else if (cabinetSubTab === "all") {
+  } else {
     body = [
       {t:"🥇 Olimpijske igre",f:c=>c.type==="OG"},{t:"🌍 Svjetsko prvenstvo (otvoreno)",f:c=>c.type==="WC"},
       {t:"🏟️ Svjetsko dvoransko prvenstvo",f:c=>c.type==="WIC"},{t:"🏅 Kontinentalno prvenstvo (otvoreno)",f:c=>c.type==="CC"},
       {t:"🏟️ Europsko / kontinentalno dvoransko prvenstvo",f:c=>c.type==="CIC"},{t:"🇺🇳 Nacionalna prvenstva (otvoreno)",f:c=>c.type==="NC"},
       {t:"💎 Finale Dijamantne lige",f:c=>c.type==="DL_FINAL"}
     ].map(g=>{const l=state.player.compHistory.filter(g.f);return `<div class="card"><div class="card-title"><span>${g.t}</span></div>${l.length?l.map(ch=>`<div style="font-size:.84rem;padding:4px 0;border-bottom:1px dashed var(--border);">${flagHtml(ch.iso)} <strong>${ch.year}.</strong> ${ch.eventName} — ${ch.type==="DL_FINAL"&&ch.medal===1?"💎 Dijamant":ch.medal===1?"🥇 Zlato":ch.medal===2?"🥈 Srebro":ch.medal===3?"🥉 Bronca":ch.place+" mjesto"} (${fmt(ch.mark)})${ch.crBroken?" <span class='tag tag-rec'>CR</span>":""}</div>`).join(""):`<div class="muted" style="font-size:.82rem;">Još nema nastupa.</div>`}</div>`;}).join("");
-  } else {
-    body = renderRecordsCardsHtml(p);
   }
   document.getElementById("app-root").innerHTML = st + body;
 }
