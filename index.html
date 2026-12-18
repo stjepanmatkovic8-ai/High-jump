@@ -783,14 +783,12 @@ function syncAIScoresAndRecords(ath, h, year, evType = "") {
   const cInfo = getCountry(ath.code);
   const contCode = cInfo.cont;
 
-  // 1. Državni rekord (NR) za AI
   if (w.nationalRecords && w.nationalRecords[ath.code]) {
     if (h > w.nationalRecords[ath.code].mark) {
       w.nationalRecords[ath.code] = { mark: h, holder: ath.name, year };
     }
   }
 
-  // 2. Kontinentalni rekord (AR) i Top 10 po regijama
   if (contCode) {
     if (!w.continentalRecords) w.continentalRecords = {};
     const curAR = w.continentalRecords[contCode] || 0;
@@ -801,7 +799,6 @@ function syncAIScoresAndRecords(ath, h, year, evType = "") {
     syncAreaTop10(contCode, ath.name, ath.code, h, year);
   }
 
-  // 3. Top 25 svih vremena — samo elitni skokovi
   const isBigMeet = ["OG", "WC", "WIC", "DL_FINAL"].includes(evType);
   const minAllTime = isBigMeet ? 2.01 : 2.03;
   if (h >= minAllTime && (ath.jump >= 88 || (ath.best || 0) >= 2.02)) {
@@ -1471,11 +1468,14 @@ function renderHofTab() {
     const wicInfo = w.wic ? ` • SP dvorana: <strong>${w.wic.mark.toFixed(2)} m</strong> (${w.wic.holder})` : "";
     body = `<div class="card"><div class="card-title"><span>📏 Top 25 svih vremena</span></div><div class="muted">WR: <strong>${w.wr.mark.toFixed(2)} m</strong> (${w.wr.holder}) • OR: <strong>${w.or.mark.toFixed(2)} m</strong> (${w.or.holder})${wicInfo}</div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Visina</th><th>God.</th></tr></thead><tbody>${w.allTimeHeights.map((it,i)=>`<tr class="${it.name===state.player.name?'highlight-me':''}"><td>${i+1}.</td><td>${flagHtml(it.code)} <span class="clickable-name" onclick="openAthleteProfile('${it.name.replace(/'/g,"\\'")}')"><strong>${it.name}</strong></span></td><td><strong>${it.mark.toFixed(2)} m</strong></td><td>${it.year}.</td></tr>`).join("")}</tbody></table></div></div>`;
   } else if (hofSubTab === "areas") {
-    const areaTabs = Object.entries(CONTINENT_NAMES).map(([k, lbl]) => `<button class="sub-tab ${hofAreaCat===k?'active':''}" onclick="hofAreaCat='${k}'; renderHofTab()">${lbl.split(" ")[0]}</button>`).join("");
+    const areaRow1 = [{k:"EUR",l:"Europa"},{k:"NAM",l:"Sjeverna Am."},{k:"SAM",l:"Južna Am."}];
+    const areaRow2 = [{k:"OCE",l:"Oceanija"},{k:"AFR",l:"Afrika"},{k:"ASI",l:"Azija"}];
+    const renderAreaRow = (row) => `<div class="sub-tabs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px;">${row.map(it=>`<button class="sub-tab ${hofAreaCat===it.k?'active':''}" style="margin:0;" onclick="hofAreaCat='${it.k}'; renderHofTab()">${it.l}</button>`).join("")}</div>`;
+    const areaTabs = renderAreaRow(areaRow1) + renderAreaRow(areaRow2);
     const arMark = (w.continentalRecords && w.continentalRecords[hofAreaCat]) ? w.continentalRecords[hofAreaCat].toFixed(2) : "—";
     const areaSource = (w.areaTop10 && w.areaTop10[hofAreaCat]) ? w.areaTop10[hofAreaCat] : (AREA_TOP10[hofAreaCat] || []);
     const list = [...areaSource].sort((a, b) => b.mark - a.mark).slice(0, 10);
-    body = `<div class="sub-tabs">${areaTabs}</div><div class="card"><div class="card-title"><span>🌐 Top 10 — ${CONTINENT_NAMES[hofAreaCat]}</span><span class="tag tag-rec">AR: ${arMark} m</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Visina</th><th>God.</th></tr></thead><tbody>${list.map((it,i)=>`<tr class="${it.name===state.player.name?'highlight-me':''}"><td>${i+1}.</td><td>${flagHtml(it.code)} <strong>${it.name}</strong> ${it.note?`<span class="tag tag-accent">${it.note}</span>`:""}</td><td><strong>${it.mark.toFixed(2)} m</strong></td><td>${it.year}.</td></tr>`).join("")}</tbody></table></div></div>`;
+    body = `${areaTabs}<div class="card"><div class="card-title"><span>🌐 Top 10 — ${CONTINENT_NAMES[hofAreaCat]}</span><span class="tag tag-rec">AR: ${arMark} m</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Visina</th><th>God.</th></tr></thead><tbody>${list.map((it,i)=>`<tr class="${it.name===state.player.name?'highlight-me':''}"><td>${i+1}.</td><td>${flagHtml(it.code)} <strong>${it.name}</strong> ${it.note?`<span class="tag tag-accent">${it.note}</span>`:""}</td><td><strong>${it.mark.toFixed(2)} m</strong></td><td>${it.year}.</td></tr>`).join("")}</tbody></table></div></div>`;
   } else if (hofSubTab === "medals") {
     const cats = [{k:"OG",l:"OI"},{k:"WC",l:"SP"},{k:"WIC",l:"SP dvor."},{k:"CC_EUR",l:"EP"},{k:"CIC_EUR",l:"EP dvor."},{k:"CC_ASI",l:"Azijsko"},{k:"CC_AFR",l:"Afričko"},{k:"CC_NAM",l:"Panam."},{k:"CC_SAM",l:"J. Am."},{k:"CC_OCE",l:"Oceanija"}];
     const ct = `<div class="sub-tabs">${cats.map(c=>`<button class="sub-tab ${hofMedalCat===c.k?'active':''}" onclick="hofMedalCat='${c.k}'; renderHofTab()">${c.l}</button>`).join("")}</div>`;
