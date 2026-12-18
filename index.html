@@ -1141,15 +1141,20 @@ function advanceBarHeight(playerPassed = false) {
   liveComp.athletes.forEach(a => { if (!a.eliminated) { a.attemptsOnCurrent = (a.isPlayer && carriedMisses.length > 0) ? [...carriedMisses] : []; if (!a.active && liveComp.currentHeight >= a.startHeight) a.active = true; } });
   if (me && me.eliminated) {
     let safety = 0;
-    while (safety < 40) {
+    while (safety < 50) {
       safety++;
       const alive = liveComp.athletes.filter(a => !a.eliminated);
-      if (alive.length <= 1 && liveComp.currentHeight >= 1.91) break;
+      if (alive.length === 0) break;
+      if (liveComp.stage === "qual" && alive.length <= 12 && liveComp.currentHeight >= 1.88) break;
+      if (alive.length === 1 && liveComp.currentHeight >= 1.95 && alive[0].attemptsOnCurrent.includes("O")) break;
+
       simulateAIAtCurrentHeight();
       recordHeightHistory();
+
       const stillAlive = liveComp.athletes.filter(a => !a.eliminated);
       if (stillAlive.length === 0) break;
       if (liveComp.stage === "qual" && stillAlive.length <= 12 && liveComp.currentHeight >= 1.88) break;
+
       liveComp.currentHeight = getNextBarHeight(liveComp.currentHeight);
       liveComp.athletes.forEach(a => {
         if (!a.eliminated) {
