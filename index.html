@@ -1031,17 +1031,47 @@ function calculateClearProbability(ath, height, approach="normal") {
 }
 function setPlayerStartHeight(h) {
   const me = liveComp.athletes.find(a => a.isPlayer);
-  me.startHeight = h; liveComp.choosingStart = false;
-  while (+liveComp.currentHeight.toFixed(2) < +h.toFixed(2) && !liveComp.finishedStage) {
-    simulateAIAtCurrentHeight(); recordHeightHistory();
-    const rem = liveComp.athletes.filter(a => !a.eliminated);
-    if (rem.length === 0 || (liveComp.stage === "qual" && rem.length <= 12 && liveComp.currentHeight >= 1.88)) { finishCurrentStage(); break; }
-    const nxt = getNextBarHeight(liveComp.currentHeight);
-    liveComp.currentHeight = nxt > h ? h : nxt;
-    liveComp.athletes.forEach(a => { if (!a.eliminated) { a.attemptsOnCurrent = []; if (!a.active && liveComp.currentHeight >= a.startHeight) a.active = true; } });
+  const targetH = +Number(h).toFixed(2);
+  me.startHeight = targetH;
+  liveComp.choosingStart = false;
+
+  if (liveComp.stage === "final" && +liveComp.currentHeight.toFixed(2) > targetH) {
+    liveComp.currentHeight = targetH;
+    liveComp.athletes.forEach(a => {
+      if (!a.eliminated) {
+        a.attemptsOnCurrent = [];
+        a.active = a.isPlayer ? true : (targetH >= a.startHeight);
+      }
+    });
+    liveComp.logs.unshift(`Početna visina ${targetH.toFixed(2)} m je na redu.`);
+    renderLiveCompetition();
+    return;
   }
-  if (!liveComp.finishedStage && +liveComp.currentHeight.toFixed(2) === +h.toFixed(2)) { me.active = true; liveComp.logs.unshift(`Početna visina ${h.toFixed(2)} m je na redu.`); }
+  
+  while (+liveComp.currentHeight.toFixed(2) < targetH && !liveComp.finishedStage) {
+    simulateAIAtCurrentHeight();
+    recordHeightHistory();
+    const rem = liveComp.athletes.filter(a => !a.eliminated);
+    if (rem.length === 0 || (liveComp.stage === "qual" && rem.length <= 12 && liveComp.currentHeight >= 1.88)) {
+      finishCurrentStage();
+      break;
+    }
+    const nxt = getNextBarHeight(liveComp.currentHeight);
+    liveComp.currentHeight = nxt > targetH ? targetH : nxt;
+    liveComp.athletes.forEach(a => {
+      if (!a.eliminated) {
+        a.attemptsOnCurrent = [];
+        if (!a.active && liveComp.currentHeight >= a.startHeight) a.active = true;
+      }
+    });
+  }
+  if (!liveComp.finishedStage && +liveComp.currentHeight.toFixed(2) === targetH) {
+    me.active = true;
+    liveComp.logs.unshift(`Početna visina ${targetH.toFixed(2)} m je na redu.`);
+  }
   renderLiveCompetition();
+}
+
 }
 function playerAttempt(approach) {
   const me = liveComp.athletes.find(a => a.isPlayer); if (!me || me.eliminated || liveComp.finishedStage) return;
