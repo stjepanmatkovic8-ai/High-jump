@@ -295,6 +295,11 @@ const AREA_TOP10 = {
 
 const ONE_TIME_SPONSORS = [
   { id:"none",name:"Bez sponzora",desc:"Čist početak bez jednokratnog bonusa.",bonus:{} },
+  { id:"nike",name:"Nike Running (jednokratno)",desc:"+3 Odraz, +2 Brzina na početku karijere.",bonus:{ jump:3, speed:2 } },
+  { id:"adidas",name:"Adidas Track & Field (jednokratno)",desc:"+3 Brzina, +2 Tehnika na početku karijere.",bonus:{ speed:3, tech:2 } },
+  { id:"puma",name:"Puma Athletics (jednokratno)",desc:"+3 Tehnika, +2 Konstantnost na početku karijere.",bonus:{ tech:3, const:2 } },
+  { id:"asics",name:"ASICS (jednokratno)",desc:"+3 Konstantnost, +2 Mentalna snaga na početku karijere.",bonus:{ const:3, mental:2 } },
+  { id:"nb",name:"New Balance (jednokratno)",desc:"+2 Odraz, +3 Mentalna snaga na početku karijere.",bonus:{ jump:2, mental:3 } },
   { id:"apex",name:"Apex Track (jednokratno)",desc:"+3 Odraz, +2 Tehnika na početku karijere.",bonus:{ jump:3, tech:2 } },
   { id:"aero",name:"AeroStride (jednokratno)",desc:"+3 Brzina, +2 Konstantnost na početku karijere.",bonus:{ speed:3, const:2 } },
   { id:"zenith",name:"Zenith Mental (jednokratno)",desc:"+4 Mentalna snaga, +1 Tehnika na početku karijere.",bonus:{ mental:4, tech:1 } }
@@ -594,7 +599,10 @@ const INITIAL_ACTIVE_ROSTER = [
 const CAREER_FOCUSES = [
   { id:"indoor",name:"Kraljica dvorane",desc:"+3 na sve atribute tijekom dvoranske sezone (zima)." },
   { id:"majors",name:"Majstorica velikih finala",desc:"+3.5 bonus u finalima OI, SP i Kontinentalnih prvenstava." },
-  { id:"records",name:"Lovac na rekorde",desc:"Veća šansa za preskakanje visina iznad osobnog rekorda." }
+  { id:"records",name:"Lovac na rekorde",desc:"Veća šansa za preskakanje visina iznad osobnog rekorda." },
+  { id:"third_try",name:"Kraljica trećeg pokušaja",desc:"+4 bonus na 3. skoku i pri nošenju rušenja na višu letvicu." },
+  { id:"regional_ace",name:"Specijalistica za kontinentalna prvenstva",desc:"+3.5 bonus u finalima nacionalnih i kontinentalnih prvenstava." },
+  { id:"recovery",name:"Željezna pluća (Oporavak)",desc:"Sporiji rast umora po skoku i brži povrat svježine na odmoru." }
 ];
 
 const ARCHETYPES = [
@@ -953,7 +961,8 @@ function renderSeasonTab() {
     nextHtml = `<div class="card" style="border-color:var(--border);"><div class="card-title"><span>Natjecanje ${nextEv.indexNum}/${tot}</span>${getEventBadge(nextEv.type)}</div><h3 style="margin:4px 0;">${flagHtml(nextEv.iso)} ${nextEv.name}</h3><div class="muted" style="margin-bottom:6px;">📅 Datum: <strong>${nextEv.eventDate || ""} ${state.world.year}.</strong></div><div class="muted" style="margin-bottom:8px;">U finale Dijamantne lige ulaze samo najbolje (SB ≥ 1.96 m, Top 12 ili dovoljno bodova u sezoni). Nisi izborila završnicu ove godine.</div><button class="btn-secondary" style="width:100%;" onclick="skipEvent('${nextEv.id}')">Nastavi dalje (nije ostvaren plasman u finale DL)</button></div>`;
   } else {
     const q = !nextEv.hasQual || bestSB >= nextEv.norm || rank <= 28;
-    nextHtml = `<div class="card" style="border-color:var(--accent);"><div class="card-title"><span>Natjecanje ${nextEv.indexNum}/${tot}</span>${getEventBadge(nextEv.type)}</div><h3 style="margin:4px 0;">${flagHtml(nextEv.iso)} ${nextEv.name}</h3><div class="muted" style="margin-bottom:8px;">📅 <strong>${nextEv.eventDate || ""} ${state.world.year}.</strong> • Uvjeti: <strong>${nextEv.env==="indoor"?"Dvorana":"Otvoreno"}</strong> • CR: <strong>${nextEv.cr.toFixed(2)} m</strong>${nextEv.hasQual?`<br>Norma: <strong>${nextEv.norm.toFixed(2)} m</strong> ili Top 28 (Tvoj rank: #${rank})`:""}</div>${!q?`<button class="btn-secondary" style="width:100%;" onclick="skipEvent('${nextEv.id}')">Nisi ispunila normu — Preskoči</button>`:`<div class="row">${!nextEv.hasQual?`<button class="btn-secondary" onclick="skipEvent('${nextEv.id}')">Odmor (+25%)</button>`:""}<button class="btn-primary" onclick="startCompetition('${nextEv.id}')">🏃‍♀️ Nastupi</button></div>`}</div>`;
+    const restGain = p.focus === "recovery" ? 32 : 25;
+    nextHtml = `<div class="card" style="border-color:var(--accent);"><div class="card-title"><span>Natjecanje ${nextEv.indexNum}/${tot}</span>${getEventBadge(nextEv.type)}</div><h3 style="margin:4px 0;">${flagHtml(nextEv.iso)} ${nextEv.name}</h3><div class="muted" style="margin-bottom:8px;">📅 <strong>${nextEv.eventDate || ""} ${state.world.year}.</strong> • Uvjeti: <strong>${nextEv.env==="indoor"?"Dvorana":"Otvoreno"}</strong> • CR: <strong>${nextEv.cr.toFixed(2)} m</strong>${nextEv.hasQual?`<br>Norma: <strong>${nextEv.norm.toFixed(2)} m</strong> ili Top 28 (Tvoj rank: #${rank})`:""}</div>${!q?`<button class="btn-secondary" style="width:100%;" onclick="skipEvent('${nextEv.id}')">Nisi ispunila normu — Preskoči</button>`:`<div class="row">${!nextEv.hasQual?`<button class="btn-secondary" onclick="skipEvent('${nextEv.id}')">Odmor (+${restGain}%)</button>`:""}<button class="btn-primary" onclick="startCompetition('${nextEv.id}')">🏃‍♀️ Nastupi</button></div>`}</div>`;
   }
   const calRows = state.calendar.map(ev => `<tr><td style="white-space:normal;word-break:break-word;"><strong>${ev.indexNum}/${tot}</strong> ${flagHtml(ev.iso)} ${ev.name}<br><span class="muted" style="font-size:.73rem;">${ev.eventDate ? `${ev.eventDate} ${state.world.year}. • ` : ""}${ev.env==="indoor"?"Dvorana":"Otvoreno"}</span></td><td>${getEventBadge(ev.type)}</td><td>${ev.completed&&ev.userResult?`<strong>${ev.userResult.place}.</strong> (${fmt(ev.userResult.mark)})`:(ev.skipped?`<span class="muted">Preskočeno</span>`:`<span class="muted">Čeka</span>`)}</td></tr>`).join("");
   document.getElementById("app-root").innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:1.05rem;font-weight:800;">${flagHtml(c.iso)} ${p.name} (${p.age} god.)</div><div class="muted">PB: <strong>${fmt(Math.max(p.pbOutdoor,p.pbIndoor))}</strong> • SB ${state.world.year}: <strong>${fmt(bestSB)}</strong></div></div><div style="text-align:right;"><span class="tag tag-accent">Rank #${rank}</span><div class="muted" style="margin-top:4px;">Svježina: <strong style="color:${Number(fr)<40?'var(--danger)':'var(--success)'}">${fr}%</strong></div></div></div>${renderNormStatusCard(bestOverall)}</div>${nextHtml}<div class="card"><div class="card-title"><span>📅 Kalendar sezone ${state.world.year}.</span></div><div class="table-wrap"><table><thead><tr><th>Natjecanje</th><th>Razina</th><th>Rezultat</th></tr></thead><tbody>${calRows}</tbody></table></div></div>`;
@@ -963,7 +972,7 @@ function getEventBadge(t) {
   const m = { OG:`<span class="tag tag-gold">OI</span>`,WC:`<span class="tag tag-gold">SP</span>`,WIC:`<span class="tag tag-silver">SP DVOR.</span>`,CC:`<span class="tag tag-bronze">KONT. PRV.</span>`,CIC:`<span class="tag tag-bronze">EP DVOR.</span>`,NC:`<span class="tag tag-accent">NAC. PRV.</span>`,DL_FINAL:`<span class="tag tag-accent">DL FINALE</span>`,DL:`<span class="tag tag-accent">DL</span>`,GOLD:`<span class="tag tag-gold">GOLD</span>`,SILVER:`<span class="tag tag-silver">SILVER</span>` };
   return m[t] || `<span class="tag tag-accent">${t}</span>`;
 }
-function skipEvent(evId) { if (state.player.retired) return; const ev = state.calendar.find(e => e.id === evId); if (!ev) return; ev.skipped = true; state.player.fatigue = Math.max(0, state.player.fatigue - 25); saveGame(); renderSeasonTab(); }
+function skipEvent(evId) { if (state.player.retired) return; const ev = state.calendar.find(e => e.id === evId); if (!ev) return; ev.skipped = true; const gain = state.player.focus === "recovery" ? 32 : 25; state.player.fatigue = Math.max(0, state.player.fatigue - gain); saveGame(); renderSeasonTab(); }
 
 function startCompetition(evId) {
   if (state.player.retired) { renderSeasonTab(); return; }
@@ -1011,6 +1020,8 @@ function calculateClearProbability(ath, height, approach="normal") {
     if (p.focus==="indoor" && liveComp.ev.env==="indoor") b += 2.5;
     if (p.focus==="majors" && liveComp.stage==="final" && MAJOR_EVENT_TYPES.includes(liveComp.ev.type)) b += 3;
     if (p.focus==="records" && height > Math.max(p.pbOutdoor, p.pbIndoor)) b += 2.5;
+    if (p.focus==="third_try" && (ath.attemptsOnCurrent.length === 2 || (ath.attemptsOnCurrent.length === 1 && height >= 1.94))) b += 4.0;
+    if (p.focus==="regional_ace" && liveComp.stage==="final" && ["NC","CC","CIC"].includes(liveComp.ev.type)) b += 3.5;
   }
   if (approach==="safe") b += 2.0; if (approach==="aggressive") b += (height >= 1.98 ? 3.0 : -2.0);
   const eff = (ath.jump*0.35 + ath.speed*0.24 + ath.tech*0.23 + ath.mental*0.10 + ath.const*0.08) + b - (ath.fatigue||0)*0.14;
@@ -1034,7 +1045,7 @@ function setPlayerStartHeight(h) {
 }
 function playerAttempt(approach) {
   const me = liveComp.athletes.find(a => a.isPlayer); if (!me || me.eliminated || liveComp.finishedStage) return;
-  const h = liveComp.currentHeight; state.player.fatigue = Math.min(100, state.player.fatigue + 1.8); me.fatigue = state.player.fatigue;
+  const h = liveComp.currentHeight; const fatigueStep = state.player.focus === "recovery" ? 1.2 : 1.8; state.player.fatigue = Math.min(100, state.player.fatigue + fatigueStep); me.fatigue = state.player.fatigue;
   const activeCount = liveComp.athletes.filter(a => !a.eliminated).length;
   if (Math.random() < calculateClearProbability(me, h, approach)) {
     me.attemptsOnCurrent.push("O"); me.best = h; me.missesAtBest = me.attemptsOnCurrent.filter(x => x==="X").length;
@@ -1063,7 +1074,7 @@ function fastSimToHeight(targetH) {
     const h = liveComp.currentHeight; if (!me.active && h >= me.startHeight) me.active = true;
     if (me.active) {
       while (me.attemptsOnCurrent.length < 3 && !me.attemptsOnCurrent.includes("O")) {
-        state.player.fatigue = Math.min(100, state.player.fatigue + 1.5); me.fatigue = state.player.fatigue;
+        state.player.fatigue = Math.min(100, state.player.fatigue + (state.player.focus === "recovery" ? 1.0 : 1.5)); me.fatigue = state.player.fatigue;
         if (Math.random() < calculateClearProbability(me, h, "normal")) { me.attemptsOnCurrent.push("O"); me.best = h; me.missesAtBest = me.attemptsOnCurrent.filter(x=>x==="X").length; liveComp.logs.unshift(`⚡ [Sim] ${h.toFixed(2)} m (${me.attemptsOnCurrent.join("")}). ${checkAndRecordMarks(h)}`); }
         else { me.attemptsOnCurrent.push("X"); me.totalMisses++; if (me.attemptsOnCurrent.length >= 3) { me.eliminated = true; liveComp.logs.unshift(`⚡ [Sim] Ispala na ${h.toFixed(2)} m (XXX).`); } }
       }
@@ -1170,7 +1181,7 @@ function recordCompetitionOutcome(place, mark, missedInQual, finalStandings) {
     else if (ev.type==="NC") { if (!p.medals.NC) p.medals.NC = { gold:0, silver:0, bronze:0, items:[] }; p.medals.NC[mk]++; p.medals.NC.items.push(entry); }
     else if (ev.type==="DL_FINAL") { p.medals.DL[mk]++; p.medals.DL.items.push(entry); }
   }
-  p.fatigue = Math.max(0, p.fatigue - 8);
+  p.fatigue = Math.max(0, p.fatigue - (p.focus === "recovery" ? 14 : 8));
 }
 
 function getAthleteSeriesSummary(a) {
