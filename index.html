@@ -353,8 +353,9 @@ const ATTR_META = {
 
 function flagHtml(isoOrCode) {
   if (!isoOrCode) return "";
-  let iso = isoOrCode.toLowerCase();
-  if (iso.length === 3) {
+  let iso = String(isoOrCode).toLowerCase();
+  if (iso === "sam_oc") iso = "ws";
+  if (iso.length >= 3) {
     const found = COUNTRIES.find(c => c.code.toLowerCase() === iso);
     iso = found ? found.iso : "un";
   }
