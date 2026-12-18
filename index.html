@@ -1452,8 +1452,11 @@ function buildWikiSummaryLead(p, c, overallPB) {
     }
   }
 
-  const ownRecs = (p.brokenRecordsList || [])
-    .map(r => `${r.label.replace("SAM_OC", c.name)} ${Number(r.mark).toFixed(2)} m (${r.year}.)`);
+const ownRecs = (p.brokenRecordsList || [])
+    .map(r => {
+      const cleanLabel = r.category === "Nacionalni rekord" ? `NR (${c.name})` : r.label;
+      return `${cleanLabel} ${Number(r.mark).toFixed(2)} m (${r.year}.)`;
+    });
   const recSentence = ownRecs.length ? ` U karijeri je rušila: ${ownRecs.join(", ")}.` : "";
 
   const bd = `${p.birthDay || 1}. ${MONTHS_HR[p.birthMonth || 0]} ${p.birthYear}.`;
@@ -1467,15 +1470,16 @@ function renderWikiTab() {
   const bd = `${p.birthDay || 1}. ${MONTHS_HR[p.birthMonth || 0]} ${p.birthYear}.`;
   const sponsorText = p.sponsorName ? p.sponsorName : "Bez ugovora";
 
+const WIKI_MEDAL_TYPES = ["OG", "WC", "WIC", "CC", "CIC", "NC", "DL_FINAL"];
   const medalRows = (p.compHistory || [])
-    .filter(ch => ch.medal >= 1 && ch.medal <= 3)
+    .filter(ch => WIKI_MEDAL_TYPES.includes(ch.type) && ch.medal >= 1 && ch.medal <= 3)
     .map(m => {
       const badge = (m.type === "DL_FINAL" && m.medal === 1)
         ? "💎 Dijamant"
         : (m.medal === 1 ? "🥇 Zlato" : m.medal === 2 ? "🥈 Srebro" : "🥉 Bronca");
       return `<tr><td>${m.year}.</td><td style="white-space:normal;word-break:break-word;">${flagHtml(m.iso)} ${m.eventName}${m.crBroken ? ` <span class="tag tag-rec">CR</span>` : ""}</td><td><strong>${badge}</strong></td><td>${fmt(m.mark)}</td></tr>`;
     })
-    .join("") || `<tr><td colspan="4" class="muted">Još nema osvojenih medalja.</td></tr>`;
+    .join("") || `<tr><td colspan="4" class="muted">Još nema osvojenih medalja na velikim ili nacionalnim natjecanjima.</td></tr>`;
 
   const leadHtml = buildWikiSummaryLead(p, c, overallPB);
 
