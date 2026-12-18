@@ -1229,9 +1229,14 @@ function recordCompetitionOutcome(place, mark, missedInQual, finalStandings) {
 }
 
 function getLastHeightSemafor(a) {
-  const keys = Object.keys(a.history || {});
+  const hist = a.history || {};
+  if (a.best && a.best > 0) {
+    const bestKey = Number(a.best).toFixed(2);
+    if (hist[bestKey] && hist[bestKey] !== "—") return hist[bestKey];
+  }
+  const keys = Object.keys(hist);
   for (let i = keys.length - 1; i >= 0; i--) {
-    const val = a.history[keys[i]];
+    const val = hist[keys[i]];
     if (val && val !== "—") return val;
   }
   return a.attemptsOnCurrent.join("") || "-";
@@ -1251,9 +1256,9 @@ function renderLiveCompetition() {
     const sorted = liveComp.standings, meIdx = sorted.findIndex(a => a.isPlayer), madeFinal = liveComp.stage==="qual" && meIdx < 12;
     const winner = sorted[0];
     const winnerLine = winner ? `<div class="muted" style="margin-bottom:8px;">🏆 Pobjednica: ${flagHtml(winner.code)} <strong>${winner.name}</strong> (${fmt(winner.best)})</div>` : "";
-    const rows = sorted.map((a, i) => `<tr class="${a.isPlayer?"highlight-me":""}"><td>${i+1}.</td><td>${flagHtml(a.code)} <span class="clickable-name" onclick="openAthleteProfile('${a.name.replace(/'/g,"\\'")}')">${a.name}</span></td><td><strong>${fmt(a.best)}</strong></td><td><span class="semafor-pill">${formatSeriesSemafor(getLastHeightSemafor(a))}</span></td><td>${a.totalMisses}</td></tr>`).join("");
+    const rows = sorted.map((a, i) => `<tr class="${a.isPlayer?"highlight-me":""}"><td style="padding:6px 2px;">${i+1}.</td><td style="padding:6px 3px;max-width:130px;overflow:hidden;text-overflow:ellipsis;">${flagHtml(a.code)} <span class="clickable-name" onclick="openAthleteProfile('${a.name.replace(/'/g,"\\'")}')">${a.name}</span></td><td style="padding:6px 3px;"><strong>${a.best ? a.best.toFixed(2) : "—"}</strong></td><td style="padding:6px 3px;"><span class="semafor-pill" style="padding:2px 4px;font-size:.7rem;">${formatSeriesSemafor(getLastHeightSemafor(a))}</span></td><td style="padding:6px 2px;text-align:center;">${a.totalMisses}</td></tr>`).join("");
     const crBadge = (liveComp.crBrokenByPlayer && MAJOR_EVENT_TYPES.includes(liveComp.ev.type)) ? ` <span class="tag tag-rec">CR!</span>` : "";
-    document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name}${dateSub} • KRAJ</div><h3 style="margin:6px 0;">Osvojeno ${meIdx+1}. mjesto (${fmt(sorted[meIdx].best)})${crBadge}</h3>${winnerLine}<button class="btn-primary" onclick="proceedAfterStage()">${liveComp.stage==="qual"&&madeFinal?"🔥 Nastavi u FINALE":"➡️ Povratak na sezonu"}</button></div><div class="card"><div class="card-title"><span>Službeni poredak</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Rezultat</th><th>Zadnja visina</th><th>Ruš.</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name}${dateSub} • KRAJ</div><h3 style="margin:6px 0;">Osvojeno ${meIdx+1}. mjesto (${fmt(sorted[meIdx].best)})${crBadge}</h3>${winnerLine}<button class="btn-primary" onclick="proceedAfterStage()">${liveComp.stage==="qual"&&madeFinal?"🔥 Nastavi u FINALE":"➡️ Povratak na sezonu"}</button></div><div class="card"><div class="card-title"><span>Službeni poredak</span></div><div class="table-wrap"><table style="font-size:.76rem;"><thead><tr><th style="padding:5px 2px;">#</th><th style="padding:5px 3px;">Atletičarka</th><th style="padding:5px 3px;">Rez.</th><th style="padding:5px 3px;">Ser.</th><th style="padding:5px 2px;text-align:center;">Ruš.</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
     return;
   }
   const dots = [0,1,2].map(i => `<div class="dot ${me.attemptsOnCurrent[i]||""}">${me.attemptsOnCurrent[i]||(i+1)}</div>`).join("");
